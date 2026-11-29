@@ -1,0 +1,34 @@
+from datetime import datetime
+
+from geoalchemy2 import Geometry
+from sqlalchemy import DateTime, String, Text
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Alert(Base):
+    """A National Weather Service alert (warning, watch, etc.)."""
+
+    __tablename__ = "alerts"
+
+    # NWS alert id, e.g. "urn:oid:2.49.0.1.840.0...."
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    event: Mapped[str] = mapped_column(String, index=True)
+    severity: Mapped[str | None] = mapped_column(String)
+    urgency: Mapped[str | None] = mapped_column(String)
+    certainty: Mapped[str | None] = mapped_column(String)
+    headline: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    area_desc: Mapped[str | None] = mapped_column(Text)
+    sender_name: Mapped[str | None] = mapped_column(String)
+
+    sent: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    effective: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+
+    # Warnings usually ship with a polygon. Watches often don't (they reference
+    # UGC zones instead), so geometry is nullable.
+    geom = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=True)

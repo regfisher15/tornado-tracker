@@ -9,5 +9,6 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: { "/api": apiTarget },
+    watch: { usePolling: true, interval: 300 },
   },
 });

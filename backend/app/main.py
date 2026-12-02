@@ -14,6 +14,8 @@ from .db import get_session, init_db
 from .ingest import poll_forever
 from .models import Alert
 
+METERS_PER_MILE = 1609.34
+
 logging.basicConfig(level=logging.INFO)
 
 
@@ -34,11 +36,27 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def to_feature(alert: Alert, geojson: str | None, **extra) -> dict:
+    """Turn one database row into a GeoJSON Feature."""
+    return {
+        "type": "Feature",
+        "id": alert.id,
+        "geometry": json.loads(geojson) if geojson else None,
+        "properties": {
+            "event": alert.event,
+            "severity": alert.severity,
+            "headline": alert.headline,
+            "area_desc": alert.area_desc,
+            "description": alert.description,
+            "sent": alert.sent.isoformat() if alert.sent else None,
+            "expires": alert.expires.isoformat() if alert.expires else None,
+            **extra,
+        },
+    }
 
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
-
 
 @app.get("/api/alerts")
 def list_alerts(
@@ -54,22 +72,35 @@ def list_alerts(
     if event:
         stmt = stmt.where(Alert.event.in_(event))
 
-    features = []
-    for alert, geojson in session.execute(stmt):
-        features.append(
-            {
-                "type": "Feature",
-                "id": alert.id,
-                "geometry": json.loads(geojson) if geojson else None,
-                "properties": {
-                    "event": alert.event,
-                    "severity": alert.severity,
-                    "headline": alert.headline,
-                    "area_desc": alert.area_desc,
-                    "description": alert.description,
-                    "sent": alert.sent.isoformat() if alert.sent else None,
-                    "expires": alert.expires.isoformat() if alert.expires else None,
-                },
-            }
-        )
+    features = [to_feature(alert, geojson) for alert, geojson in session.execute(stmt)]
+    return {"type": "FeatureCollection", "features": features}
+
+@app.get("/api/alerts/near")
+def alerts_near(
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
+    radius_miles: float = Query(25, gt=0, le=250),
+    session: Session = Depends(get_session),
+):
+    """Active alerts within `radius_miles` of a point, nearest first.
+    A distance of 0 means the point is inside the alert's polygon."""
+    now = datetime.now(timezone.utc)
+
+    point = func.geography(func.ST_SetSRID(func.ST_MakePoint(lon, lat), 4326))
+    shape = func.geography(Alert.geom)
+    meters = func.ST_Distance(shape, point).label("meters")
+
+    stmt = (
+        select(Alert, func.ST_AsGeoJSON(Alert.geom).label("geojson"), meters)
+        .where((Alert.expires.is_(None)) | (Alert.expires > now))
+        .where(Alert.geom.is_not(None))
+        .where(func.ST_DWithin(shape, point, radius_miles * METERS_PER_MILE))
+        .order_by(meters)
+    )
+
+    features = [
+        to_feature(alert, geojson, distance_miles=round(m / METERS_PER_MILE, 1))
+        for alert, geojson, m in session.execute(stmt)
+    ]
+    
     return {"type": "FeatureCollection", "features": features}

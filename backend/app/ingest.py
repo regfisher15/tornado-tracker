@@ -14,6 +14,7 @@ from .nws import fetch_active_alerts
 log = logging.getLogger(__name__)
 
 
+# inserts or updates alerts into our database table
 def upsert_alerts(session: Session, rows: list[dict]) -> int:
     """Insert new alerts and update ones we've already seen. Returns row count."""
     for row in rows:
@@ -32,13 +33,13 @@ def upsert_alerts(session: Session, rows: list[dict]) -> int:
     session.commit()
     return len(rows)
 
-
+# opens database session and connects fetching with saving
 def ingest_once() -> int:
     rows = fetch_active_alerts()
     with SessionLocal() as session:
         return upsert_alerts(session, rows)
 
-
+# continous loop that checks for NWS updates
 async def poll_forever() -> None:
     """Background loop: poll NWS, upsert, sleep. Errors are logged, never fatal."""
     while True:

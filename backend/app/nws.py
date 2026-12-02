@@ -17,15 +17,18 @@ TRACKED_EVENTS = [
     "Tornado Watch",
     "Severe Thunderstorm Warning",
     "Severe Thunderstorm Watch",
+    "Flash Flood Warning",
 ]
 
 
+# turns date text into python date object
 def _parse_dt(value: str | None) -> datetime | None:
     if not value:
         return None
     return datetime.fromisoformat(value)
 
 
+# takes one NWS alert and returns one flat dictionary for our database
 def parse_alert(feature: dict[str, Any]) -> dict[str, Any] | None:
     """Turn one NWS GeoJSON feature into a flat dict ready for the DB.
 
@@ -56,6 +59,7 @@ def parse_alert(feature: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+# fetches alerts from NWS
 def fetch_active_alerts(events: list[str] | None = None) -> list[dict[str, Any]]:
     headers = {
         "User-Agent": settings.nws_user_agent,

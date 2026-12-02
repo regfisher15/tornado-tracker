@@ -19,6 +19,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg2://tornado:tornado@db:5432/tornado
       NWS_USER_AGENT: ${NWS_USER_AGENT:-tornado-tracker (your-email@example.com)}
+      WATCHFILES_FORCE_POLLING: "true"
     ports:
       - "8000:8000"
     volumes:

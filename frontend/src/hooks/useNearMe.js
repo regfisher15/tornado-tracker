@@ -1,12 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchAlertsNear } from "../api";
+import { REFRESH_MS } from "../constants";
 
-const NEAR_RADIUS_MILES = 50;
+const NEAR_RADIUS_MILES = 25;
 
 const useNearMe = () => {
   const [me, setMe] = useState(null); // user lat and lon
   const [nearby, setNearby] = useState(null); // nearby alerts
   const [locError, setLocError] = useState(null);
+
+  // once we know where the user is, fetch nearby alerts now and keep refreshing
+  useEffect(() => {
+    if (!me) return;
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const result = await fetchAlertsNear(me.lat, me.lon, NEAR_RADIUS_MILES);
+        if (!cancelled) {
+          setNearby(result);
+          setLocError(null);
+        }
+      } catch (e) {
+        if (!cancelled) setLocError(e.message);
+      }
+    };
+    refresh();
+    const id = setInterval(refresh, REFRESH_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+    };
+  }, [me]);
 
   // get user's location
   const locate = () => {
@@ -16,16 +40,7 @@ const useNearMe = () => {
     }
     setLocError(null);
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude, longitude } = pos.coords;
-        try {
-          const result = await fetchAlertsNear(latitude, longitude, NEAR_RADIUS_MILES);
-          setMe({ lat: latitude, lon: longitude });
-          setNearby(result);
-        } catch (e) {
-          setLocError(e.message);
-        }
-      },
+      (pos) => setMe({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
       () => setLocError("Couldn't get your location. Check your browser's permission."),
     );
   };

@@ -8,6 +8,7 @@ import useNearMe from "./hooks/useNearMe";
 import AlertItem from "./components/AlertItem/AlertItem.jsx";
 import FilterList from "./components/FilterList/FilterList.jsx";
 import NearMePanel from "./components/NearMePanel/NearMePanel";
+import FlyToLocation from "./components/FlyToLocation/FlyToLocation.jsx";
 
 
 export default function App() {
@@ -85,6 +86,8 @@ export default function App() {
           attribution="&copy; OpenStreetMap contributors"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
+
+        <FlyToLocation position={me}/>
         {/* key forces react-leaflet to redraw when the data changes */}
         <GeoJSON
           key={withGeometry.map((f) => f.id).join("|")}

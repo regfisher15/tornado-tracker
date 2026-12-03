@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchAlerts } from "../api";
-
-const REFRESH_MS = 30_000;
+import { REFRESH_MS } from "../constants";
 
 const useAlerts = () => {
   const [data, setData] = useState({ type: "FeatureCollection", features: [] });

@@ -1,4 +1,4 @@
-from app.nws import parse_alert
+from app.nws import county_codes, parse_alert, parse_county
 
 SAMPLE = {
     "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.abc",
@@ -46,3 +46,42 @@ def test_parse_alert_allows_missing_geometry():
 
 def test_parse_alert_skips_malformed_features():
     assert parse_alert({"properties": {}}) is None
+
+
+def test_parse_alert_keeps_ugc_codes():
+    feature = {**SAMPLE, "properties": {**SAMPLE["properties"], "geocode": {"UGC": ["ALC073", "ALZ015"]}}}
+    assert parse_alert(feature)["ugc"] == ["ALC073", "ALZ015"]
+
+
+def test_parse_alert_ugc_defaults_to_empty_list():
+    assert parse_alert(SAMPLE)["ugc"] == []
+
+
+def test_county_codes_keeps_only_counties():
+    assert county_codes(["ALC073", "ALZ015", "ALC125"]) == ["ALC073", "ALC125"]
+
+
+COUNTY = {
+    "type": "Feature",
+    "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[-87.5, 33.6], [-87.3, 33.6], [-87.3, 33.4], [-87.5, 33.6]]],
+    },
+    "properties": {"id": "ALC125", "type": "county", "name": "Tuscaloosa", "state": "AL"},
+}
+
+
+def test_parse_county_maps_fields():
+    county = parse_county(COUNTY)
+    assert county["id"] == "ALC125"
+    assert county["name"] == "Tuscaloosa"
+    assert county["state"] == "AL"
+    assert county["geometry"]["type"] == "Polygon"
+
+
+def test_parse_county_without_geometry_is_none():
+    assert parse_county({**COUNTY, "geometry": None}) is None
+
+
+def test_parse_county_without_id_is_none():
+    assert parse_county({"geometry": COUNTY["geometry"], "properties": {}}) is None

@@ -32,3 +32,15 @@ class Alert(Base):
     # Warnings usually ship with a polygon. Watches often don't (they reference
     # UGC zones instead), so geometry is nullable.
     geom = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=True)
+
+
+class Zone(Base):
+    """A county boundary from the NWS zones API, cached so we only fetch it once."""
+
+    __tablename__ = "zones"
+
+    # NWS county code, e.g. "ALC125"
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    name: Mapped[str | None] = mapped_column(String)   # e.g. "Tuscaloosa"
+    state: Mapped[str | None] = mapped_column(String)  # e.g. "AL"
+    geom = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=False)

@@ -8,7 +8,10 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    proxy: { "/api": apiTarget },
+    proxy: { 
+      "/api": apiTarget,
+      "/ws": { target: apiTarget, ws: true},
+    },
     watch: { usePolling: true, interval: 300 },
   },
 });

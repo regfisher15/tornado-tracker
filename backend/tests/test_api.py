@@ -64,3 +64,9 @@ def test_near_excludes_far_alerts(client):
 def test_near_requires_coordinates(client):
     assert client.get("/api/alerts/near").status_code == 422
 
+
+
+def test_websocket_sends_snapshot_on_connect(client):
+    with client.websocket_connect("/ws/alerts") as ws:
+        message = ws.receive_json()
+    assert message == {"type": "FeatureCollection", "features": []}

@@ -6,6 +6,8 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from collections.abc import Awaitable, Callable
+
 from .config import settings
 from .db import SessionLocal
 from .models import Alert, Zone
@@ -86,12 +88,14 @@ def ingest_once() -> int:
         return upsert_alerts(session, rows) # save everything to progress
 
 # continous loop that checks for NWS updates
-async def poll_forever() -> None:
+async def poll_forever(on_update: Callable[[], Awaitable[None]] | None = None) -> None:
     """Background loop: poll NWS, upsert, sleep. Errors are logged, never fatal."""
     while True:
         try:
             count = await asyncio.to_thread(ingest_once)
             log.info("Ingested %d alerts", count)
+            if on_update:
+                await on_update()
         except Exception:
             log.exception("Ingestion failed; will retry")
         await asyncio.sleep(settings.poll_interval_seconds)

@@ -12,7 +12,7 @@ import FlyToLocation from "./components/FlyToLocation/FlyToLocation.jsx";
 
 
 export default function App() {
-  const { data, error, updatedAt } = useAlerts();
+  const { data, connected, updatedAt } = useAlerts();
   const { me, nearby, locError, radiusMiles, locate, clear } = useNearMe();
   const [hidden, setHidden] = useState(new Set());
 
@@ -49,7 +49,9 @@ export default function App() {
           {data.features.length === 1 ? "" : "s"}
           {updatedAt && ` · updated ${updatedAt.toLocaleTimeString()}`}
         </p>
-        {error && <p className="error">{error}</p>}
+        <p className={connected ? "live" : "error"}>
+          {connected ? "● Live" : "○ Reconnecting…"}
+        </p>
 
         <NearMePanel 
           me={me}

@@ -1,36 +1,48 @@
 import { useEffect, useState } from "react";
-import { fetchAlerts } from "../api";
-import { REFRESH_MS } from "../constants";
+
+const RECONNECT_MS = 3_000;
+
+const socketUrl = () => {
+  const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+  return `${protocol}://${window.location.host}/ws/alerts`;
+};
 
 const useAlerts = () => {
   const [data, setData] = useState({ type: "FeatureCollection", features: [] });
-  const [error, setError] = useState(null);
+  const [connected, setConnected] = useState(false);
   const [updatedAt, setUpdatedAt] = useState(null);
 
-  // get the alerts and keep fetching every 30 secs
   useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const fresh = await fetchAlerts();
-        if (!cancelled) {
-          setData(fresh);
-          setUpdatedAt(new Date());
-          setError(null);
-        }
-      } catch (e) {
-        if (!cancelled) setError(e.message);
-      }
+    let socket;
+    let retryTimer;
+    let closedByUs = false;
+
+    const connect = () => {
+      socket = new WebSocket(socketUrl());
+
+      socket.onopen = () => setConnected(true);
+
+      socket.onmessage = (event) => {
+        setData(JSON.parse(event.data));
+        setUpdatedAt(new Date());
+      };
+
+      socket.onclose = () => {
+        setConnected(false);
+        if (!closedByUs) retryTimer = setTimeout(connect, RECONNECT_MS);
+      };
     };
-    load();
-    const id = setInterval(load, REFRESH_MS);
+
+    connect();
+
     return () => {
-      cancelled = true;
-      clearInterval(id);
+      closedByUs = true;
+      clearTimeout(retryTimer);
+      socket.close();
     };
   }, []);
 
-  return { data, error, updatedAt };
+  return { data, connected, updatedAt };
 };
 
 export default useAlerts;

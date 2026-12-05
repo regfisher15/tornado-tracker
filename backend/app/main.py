@@ -4,13 +4,14 @@ import logging
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import Depends, FastAPI, Query
+from fastapi import Depends, FastAPI, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .config import settings
-from .db import get_session, init_db
+from .db import SessionLocal, get_session, init_db
+from .live import manager
 from .ingest import poll_forever
 from .models import Alert
 
@@ -22,7 +23,11 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    task = asyncio.create_task(poll_forever()) if settings.enable_polling else None
+    task = (
+        asyncio.create_task(poll_forever(broadcast_current_alerts))
+        if settings.enable_polling
+        else None
+    )
     yield
     if task:
         task.cancel()
@@ -54,17 +59,8 @@ def to_feature(alert: Alert, geojson: str | None, **extra) -> dict:
         },
     }
 
-@app.get("/api/health")
-def health():
-    return {"status": "ok"}
 
-@app.get("/api/alerts")
-def list_alerts(
-    event: list[str] | None = Query(default=None, description="Filter by event type"),
-    session: Session = Depends(get_session),
-):
-    """Active alerts as a GeoJSON FeatureCollection (alerts without a polygon are
-    returned with `geometry: null`)."""
+def active_alerts_collection(session: Session, event: list[str] | None = None) -> dict:
     now = datetime.now(timezone.utc)
     stmt = select(Alert, func.ST_AsGeoJSON(Alert.geom).label("geojson")).where(
         (Alert.expires.is_(None)) | (Alert.expires > now)
@@ -74,6 +70,21 @@ def list_alerts(
 
     features = [to_feature(alert, geojson) for alert, geojson in session.execute(stmt)]
     return {"type": "FeatureCollection", "features": features}
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/alerts")
+def list_alerts(
+    event: list[str] | None = Query(default=None, description="Filter by event type"),
+    session: Session = Depends(get_session),
+):
+    """Active alerts as a GeoJSON FeatureCollection."""
+    return active_alerts_collection(session, event)
+
 
 @app.get("/api/alerts/near")
 def alerts_near(
@@ -104,3 +115,27 @@ def alerts_near(
     ]
     
     return {"type": "FeatureCollection", "features": features}
+
+
+def load_active_alerts() -> dict:
+    with SessionLocal() as session:
+        return active_alerts_collection(session)
+
+
+async def broadcast_current_alerts() -> None:
+    if not manager.connections:
+        return   # nobody is listening, so skip the database query
+    await manager.broadcast(await asyncio.to_thread(load_active_alerts))
+
+
+@app.websocket("/ws/alerts")
+async def alerts_socket(websocket: WebSocket):
+    await manager.connect(websocket)
+    try:
+        # Send the current alerts right away so the map isn't empty
+        await websocket.send_json(await asyncio.to_thread(load_active_alerts))
+        # Then just stay on the line until the browser leaves
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        manager.disconnect(websocket)

@@ -27,7 +27,7 @@ def upsert_alerts(session: Session, rows: list[dict]) -> int:
     for row in rows:
         geometry = row.pop("geometry", None)
         row.pop("ugc", None)
-        values = {**row, "geom": geom_from_geojson(geometry)}
+        values = {**row, "geom": geom_from_geojson(geometry)} # ** copies every item
         stmt = insert(Alert).values(**values)
         update_cols = {k: v for k, v in values.items() if k != "id"}
         session.execute(stmt.on_conflict_do_update(index_elements=["id"], set_=update_cols))
@@ -83,7 +83,7 @@ def ingest_once() -> int:
     rows = fetch_active_alerts()
     with SessionLocal() as session:
         fill_missing_shapes(session, rows)
-        return upsert_alerts(session, rows)
+        return upsert_alerts(session, rows) # save everything to progress
 
 # continous loop that checks for NWS updates
 async def poll_forever() -> None:

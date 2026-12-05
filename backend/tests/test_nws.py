@@ -1,4 +1,6 @@
-from app.nws import county_codes, parse_alert, parse_county
+import httpx
+
+from app.nws import county_codes, fetch_active_alerts, fetch_counties, parse_alert, parse_county
 
 SAMPLE = {
     "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.abc",
@@ -85,3 +87,27 @@ def test_parse_county_without_geometry_is_none():
 
 def test_parse_county_without_id_is_none():
     assert parse_county({"geometry": COUNTY["geometry"], "properties": {}}) is None
+
+
+def test_fetch_active_alerts_parses_response(monkeypatch):
+    def fake_get(self, url, **kwargs):
+        body = {"features": [SAMPLE, {"properties": {}}]}  # second one is malformed
+        return httpx.Response(200, json=body, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    alerts = fetch_active_alerts()
+    assert [a["event"] for a in alerts] == ["Tornado Warning"]
+
+
+def test_fetch_counties_skips_failed_counties(monkeypatch):
+    def fake_get(self, url, **kwargs):
+        request = httpx.Request("GET", url)
+        if url.endswith("ALCBAD"):
+            return httpx.Response(404, request=request)
+        return httpx.Response(200, json=COUNTY, request=request)
+
+    monkeypatch.setattr(httpx.Client, "get", fake_get)
+
+    counties = fetch_counties(["ALC125", "ALCBAD"])
+    assert [c["id"] for c in counties] == ["ALC125"]

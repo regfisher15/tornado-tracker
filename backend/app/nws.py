@@ -84,7 +84,7 @@ def fetch_active_alerts(events: list[str] | None = None) -> list[dict[str, Any]]
         resp.raise_for_status()
         features = resp.json().get("features", [])
 
-    parsed = (parse_alert(f) for f in features)
+    parsed = (parse_alert(f) for f in features) # computer only when asked for, used, then gone (called generator)
     return [p for p in parsed if p is not None]
 
 

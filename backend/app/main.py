@@ -66,13 +66,18 @@ def to_feature(alert: Alert, geojson: str | None, **extra) -> dict:
 def active_alerts_collection(session: Session, event: list[str] | None = None) -> dict:
     now = datetime.now(timezone.utc)
     stmt = select(Alert, func.ST_AsGeoJSON(Alert.geom).label("geojson")).where(
-        (Alert.expires.is_(None)) | (Alert.expires > now)
+        currently_active(now)
     )
     if event:
         stmt = stmt.where(Alert.event.in_(event))
 
     features = [to_feature(alert, geojson) for alert, geojson in session.execute(stmt)]
     return {"type": "FeatureCollection", "features": features}
+
+
+def currently_active(now: datetime):
+    """SQL condition: the NWS still lists this alert and it hasn't expired."""
+    return Alert.active.is_(True) & ((Alert.expires.is_(None)) | (Alert.expires > now))
 
 
 @app.get("/api/health")
@@ -106,7 +111,7 @@ def alerts_near(
 
     stmt = (
         select(Alert, func.ST_AsGeoJSON(Alert.geom).label("geojson"), meters)
-        .where((Alert.expires.is_(None)) | (Alert.expires > now))
+        .where(currently_active(now))
         .where(Alert.geom.is_not(None))
         .where(func.ST_DWithin(shape, point, radius_miles * METERS_PER_MILE))
         .order_by(meters)

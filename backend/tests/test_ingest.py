@@ -1,7 +1,7 @@
 from sqlalchemy import func, select
 
-from app.ingest import fill_missing_shapes 
-from app.models import Zone
+from app.ingest import fill_missing_shapes, deactivate_missing
+from app.models import Alert, Zone
 
 
 def square(x, y):
@@ -53,3 +53,25 @@ def test_fill_missing_shapes_uses_cached_counties(db, monkeypatch):
     fill_missing_shapes(db, [watch_row()])
 
     assert calls == [["ALC001", "ALC002"]]  # fetched once; the second run used the cache
+
+
+def test_deactivate_missing_flags_alerts_the_nws_dropped(db):
+    db.add_all([
+        Alert(id="keep", event="Tornado Warning"),
+        Alert(id="gone", event="Tornado Warning"),
+    ])
+    db.commit()
+
+    deactivate_missing(db, ["keep"])
+
+    still_active = set(db.scalars(select(Alert.id).where(Alert.active.is_(True))))
+    assert still_active == {"keep"}
+
+
+def test_deactivate_missing_with_empty_feed_deactivates_everything(db):
+    db.add(Alert(id="a", event="Tornado Warning"))
+    db.commit()
+
+    deactivate_missing(db, [])
+
+    assert db.scalar(select(func.count()).select_from(Alert).where(Alert.active.is_(True))) == 0

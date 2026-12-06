@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, GeoJSON, CircleMarker } from "react-leaflet";
-import { EVENT_STYLES, styleFor, labelFor } from "./alertStyles";
+import { EVENT_STYLES, styleFor, labelFor, rankFor, isWatch } from "./alertStyles";
 
 import useAlerts from "./hooks/useAlerts";
 import useNearMe from "./hooks/useNearMe";
@@ -40,6 +40,14 @@ export default function App() {
   const visible = data.features.filter((f) => !hidden.has(f.properties.event));
   const withGeometry = visible.filter((f) => f.geometry);
 
+  const sorted = [...visible].sort(
+    (a, b) => rankFor(a.properties.event) - rankFor(b.properties.event)
+  );
+
+  const mapFeatures = [...withGeometry].sort(
+    (a, b) => rankFor(b.properties.event) - rankFor(a.properties.event)
+  );
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -72,7 +80,7 @@ export default function App() {
 
         {/* main alerts list */}
         <ul className="alert-list">
-          {visible.map((f) => (
+          {sorted.map((f) => (
             <AlertItem 
               key={f.id}
               event={f.properties.event}
@@ -89,16 +97,22 @@ export default function App() {
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
+
         <FlyToLocation position={me}/>
         {/* key forces react-leaflet to redraw when the data changes */}
         <GeoJSON
-          key={withGeometry.map((f) => f.id).join("|")}
-          data={{ type: "FeatureCollection", features: withGeometry }}
-          style={(feature) => ({
-            color: styleFor(feature.properties.event),
-            weight: 2,
-            fillOpacity: 0.25,
-          })}
+          key={mapFeatures.map((f) => f.id).join("|")}
+          data={{ type: "FeatureCollection", features: mapFeatures }}
+          style={(feature) => {
+            const event = feature.properties.event;
+            const watch = isWatch(event);
+            return {
+              color: styleFor(event),
+              weight: watch ? 2 : 3,
+              dashArray: watch ? "6 6" : undefined,
+              fillOpacity: watch ? 0.12 : 0.3,
+            };
+          }}
           onEachFeature={(feature, layer) => {
             const p = feature.properties;
             layer.bindPopup(`<strong>${p.event}</strong><br/>${p.headline ?? ""}`);

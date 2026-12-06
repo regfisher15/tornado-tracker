@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from geoalchemy2 import Geometry
-from sqlalchemy import DateTime, String, Text
+from sqlalchemy import Boolean, DateTime, String, Text, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -28,6 +28,7 @@ class Alert(Base):
     sent: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     effective: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
     # Warnings usually ship with a polygon. Watches often don't (they reference
     # UGC zones instead), so geometry is nullable.

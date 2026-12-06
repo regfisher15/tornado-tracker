@@ -9,7 +9,7 @@ from app.models import Alert
 BOX = "POLYGON((-87.5 33.0, -86.5 33.0, -86.5 34.0, -87.5 34.0, -87.5 33.0))"
 
 
-def add_alert(id, event="Tornado Warning", expires_in=timedelta(hours=1), wkt=None):
+def add_alert(id, event="Tornado Warning", expires_in=timedelta(hours=1), wkt=None, active=True):
     """Insert one alert straight into the test database."""
     with SessionLocal() as session:
         session.add(
@@ -18,6 +18,7 @@ def add_alert(id, event="Tornado Warning", expires_in=timedelta(hours=1), wkt=No
                 event=event,
                 expires=datetime.now(timezone.utc) + expires_in,
                 geom=WKTElement(wkt, srid=4326) if wkt else None,
+                active=active,
             )
         )
         session.commit()
@@ -70,3 +71,10 @@ def test_websocket_sends_snapshot_on_connect(client):
     with client.websocket_connect("/ws/alerts") as ws:
         message = ws.receive_json()
     assert message == {"type": "FeatureCollection", "features": []}
+
+
+def test_alerts_excludes_inactive(client):
+    add_alert("current", wkt=BOX)
+    add_alert("replaced", active=False, wkt=BOX)  # the NWS no longer lists this one
+    data = client.get("/api/alerts").json()
+    assert [f["id"] for f in data["features"]] == ["current"]

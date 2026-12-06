@@ -1,3 +1,14 @@
+:root {
+  --bg: #101419;
+  --panel: #161b22;
+  --panel-raised: #1d242d;
+  --border: #2a323d;
+  --text: #e8edf2;
+  --text-muted: #8b97a5;
+  --error: #fca5a5;
+  --live: #86efac;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
 
@@ -22,6 +33,14 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
 .map { 
   flex: 1; 
   height: 100%; 
+}
+
+.leaflet-container {
+  background: var(--bg);
+}
+
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.5);
 }
 
 .muted { 

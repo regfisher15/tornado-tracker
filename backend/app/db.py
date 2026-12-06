@@ -15,6 +15,10 @@ def init_db() -> None:
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
     Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(
+            text("ALTER TABLE alerts ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true")
+        )
 
 
 def get_session() -> Iterator[Session]:

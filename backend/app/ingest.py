@@ -2,7 +2,7 @@ import asyncio
 import json
 import logging
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -29,12 +29,25 @@ def upsert_alerts(session: Session, rows: list[dict]) -> int:
     for row in rows:
         geometry = row.pop("geometry", None)
         row.pop("ugc", None)
-        values = {**row, "geom": geom_from_geojson(geometry)} # ** copies every item
+        values = {**row, "geom": geom_from_geojson(geometry), "active": True}
         stmt = insert(Alert).values(**values)
         update_cols = {k: v for k, v in values.items() if k != "id"}
         session.execute(stmt.on_conflict_do_update(index_elements=["id"], set_=update_cols))
     session.commit()
     return len(rows)
+
+
+def deactivate_missing(session: Session, current_ids: list[str]) -> int:
+    """Mark alerts the NWS no longer lists (replaced, cancelled, ended) as inactive."""
+    result = session.execute(
+        update(Alert)
+        .where(Alert.active.is_(True))
+        .where(Alert.id.notin_(current_ids))
+        .values(active=False)
+    )
+    session.commit()
+    return result.rowcount
+
 
 # add counties to zone table, skip if already added
 def save_counties(session: Session, counties: list[dict]) -> None:
@@ -83,9 +96,13 @@ def fill_missing_shapes(session: Session, rows: list[dict]) -> None:
 # opens database session and connects fetching with saving
 def ingest_once() -> int:
     rows = fetch_active_alerts()
+    current_ids = [row["id"] for row in rows]
     with SessionLocal() as session:
         fill_missing_shapes(session, rows)
-        return upsert_alerts(session, rows) # save everything to progress
+        count = upsert_alerts(session, rows)
+        deactivate_missing(session, current_ids)
+        return count
+
 
 # continous loop that checks for NWS updates
 async def poll_forever(on_update: Callable[[], Awaitable[None]] | None = None) -> None:

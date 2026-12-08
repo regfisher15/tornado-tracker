@@ -65,6 +65,28 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
   margin: 2px 0; 
 }
 
+.sidebar::-webkit-scrollbar {
+  width: 12px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+}
+
+/* Firefox can't draw borders on scrollbars, so it gets a lighter navy */
+@supports (-moz-appearance: none) {
+  .sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #4a6fa5 transparent;
+  }
+}
+
 @media (max-width: 700px) {
   .layout { flex-direction: column-reverse; }
   .sidebar { width: 100%; max-height: 40%; }

@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from geoalchemy2 import Geometry
-from sqlalchemy import Boolean, DateTime, String, Text, true
+from sqlalchemy import Boolean, Date, DateTime, Float, Integer, SmallInteger, String, Text, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -45,3 +45,32 @@ class Zone(Base):
     name: Mapped[str | None] = mapped_column(String)   # e.g. "Tuscaloosa"
     state: Mapped[str | None] = mapped_column(String)  # e.g. "AL"
     geom = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=False)
+
+
+class Tornado(Base):
+    """One tornado from the SPC historical archive (1950 onward)."""
+
+    __tablename__ = "tornadoes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)  # our own counter; SPC's id repeats
+
+    occurred_on: Mapped[date] = mapped_column(Date)
+    year: Mapped[int] = mapped_column(SmallInteger, index=True)
+    month: Mapped[int] = mapped_column(SmallInteger)
+    hour: Mapped[int | None] = mapped_column(SmallInteger)  # local time, 0-23
+
+    state: Mapped[str] = mapped_column(String(2), index=True)
+
+    magnitude: Mapped[int | None] = mapped_column(SmallInteger, index=True)  # F/EF 0-5; None = unknown
+    rating_estimated: Mapped[bool] = mapped_column(Boolean, default=False)
+
+    injuries: Mapped[int] = mapped_column(Integer, default=0)
+    fatalities: Mapped[int] = mapped_column(Integer, default=0)
+    length_miles: Mapped[float] = mapped_column(Float)
+    width_yards: Mapped[int] = mapped_column(Integer)
+    states_crossed: Mapped[int] = mapped_column(SmallInteger, default=1)
+
+    # The path as a line from start to end. When the end point is unknown, this is
+    # just the start point, and has_end_point is False.
+    track = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=False)
+    has_end_point: Mapped[bool] = mapped_column(Boolean, default=True)

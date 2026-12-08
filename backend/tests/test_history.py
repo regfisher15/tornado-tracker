@@ -1,4 +1,7 @@
-from app.history import parse_tornado
+from sqlalchemy import func, select
+
+from app.history import load_tornadoes, parse_tornado
+from app.models import Tornado
 
 
 def row(**overrides):
@@ -49,3 +52,52 @@ def test_parse_tornado_skips_rows_without_a_start_point():
 
 def test_parse_tornado_skips_garbled_rows():
     assert parse_tornado({"yr": "oops"}) is None
+
+
+# A tiny CSV with only the columns the parser reads
+HEADER = "yr,mo,dy,time,st,mag,fc,inj,fat,len,wid,ns,slat,slon,elat,elon"
+
+
+def write_csv(tmp_path, *lines):
+    """Write a small CSV file and return its path."""
+    path = tmp_path / "tornadoes.csv"
+    path.write_text("\n".join([HEADER, *lines]) + "\n")
+    return str(path)
+
+
+def test_load_tornadoes_saves_good_rows_and_skips_bad_ones(db, tmp_path):
+    path = write_csv(
+        tmp_path,
+        "1950,01,03,11:00:00,MO,3,0,3,0,9.5,150,1,38.77,-90.22,38.83,-90.03",  # has a path
+        "1950,01,03,16:00:00,OH,1,0,0,0,0.1,10,1,40.88,-84.58,0,0",  # no end point
+        "1950,01,04,10:00:00,AR,0,0,0,0,0.5,10,1,0,0,0,0",  # no start point: skipped
+    )
+
+    loaded, skipped = load_tornadoes(path)
+
+    assert (loaded, skipped) == (2, 1)
+    assert db.scalar(select(func.count()).select_from(Tornado)) == 2
+
+
+def test_load_tornadoes_replaces_existing_rows(db, tmp_path):
+    path = write_csv(
+        tmp_path,
+        "1950,01,03,11:00:00,MO,3,0,3,0,9.5,150,1,38.77,-90.22,38.83,-90.03",
+    )
+
+    load_tornadoes(path)
+    load_tornadoes(path)  # a second run should replace the first, not add to it
+
+    assert db.scalar(select(func.count()).select_from(Tornado)) == 1
+
+
+def test_load_tornadoes_stores_unknown_rating_as_null(db, tmp_path):
+    path = write_csv(
+        tmp_path,
+        "2025,09,09,15:42:00,CO,-9,0,0,0,0.01,50,1,39.0974,-103.07,39.0975,-103.07",
+    )
+
+    load_tornadoes(path)
+
+    tornado = db.scalars(select(Tornado)).one()
+    assert tornado.magnitude is None

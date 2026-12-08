@@ -21,7 +21,7 @@ def db():
 
     init_db()  # make sure the tables exist
     with SessionLocal() as session:
-        session.execute(text("TRUNCATE alerts, zones"))
+        session.execute(text("TRUNCATE alerts, zones, tornadoes"))
         session.commit()
         yield session
 

@@ -17,6 +17,7 @@ from .db import SessionLocal, get_session, init_db
 from .live import manager
 from .ingest import poll_forever
 from .models import Alert
+from .history_api import router as history_router
 
 METERS_PER_MILE = 1609.34
 
@@ -43,6 +44,8 @@ app.add_middleware(
     allow_methods=["GET"],
     allow_headers=["*"],
 )
+
+app.include_router(history_router)
 
 def to_feature(alert: Alert, geojson: str | None, **extra) -> dict:
     """Turn one database row into a GeoJSON Feature."""

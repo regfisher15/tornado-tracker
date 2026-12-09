@@ -17,6 +17,17 @@ html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif;
   height: 100%; 
 }
 
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.page {
+  flex: 1;
+  min-height: 0;
+}
+
 .sidebar { 
   width: 320px; 
   padding: 16px; 

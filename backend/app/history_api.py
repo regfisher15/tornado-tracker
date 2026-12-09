@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
+import json
 
 from .db import get_session
 from .models import Tornado
@@ -69,4 +70,59 @@ def stats(
             {"state": s, "count": c}
             for s, c in count_by(Tornado.state, order=func.count().desc())
         ],
+    }
+
+
+@router.get("/tornadoes")
+def tornadoes(
+    limit: int = Query(2000, ge=1, le=5000),
+    conditions: list = Depends(tornado_filters),
+    session: Session = Depends(get_session),
+):
+    matched = session.execute(
+        select(func.count())
+        .select_from(Tornado)
+        .where(*conditions)
+    ).scalar_one()
+
+    stmt = (
+        select(
+            Tornado.id,
+            Tornado.occurred_on,
+            Tornado.state,
+            Tornado.magnitude,
+            Tornado.fatalities,
+            Tornado.injuries,
+            func.ST_AsGeoJSON(Tornado.track, 3),
+        )
+        .where(*conditions)
+        .order_by(
+            Tornado.magnitude.desc().nulls_last(),
+            Tornado.fatalities.desc(),
+        )
+        .limit(limit)
+    )
+    rows = session.execute(stmt).all()
+
+    features = [
+        {
+            "type": "Feature",
+            "geometry": json.loads(geometry),
+            "properties": {
+                "id": tornado_id,
+                "date": occurred_on.isoformat(),
+                "state": state,
+                "magnitude": magnitude,
+                "fatalities": fatalities,
+                "injuries": injuries,
+            },
+        }
+        for tornado_id, occurred_on, state, magnitude, fatalities, injuries, geometry in rows
+    ]
+
+    return {
+        "type": "FeatureCollection",
+        "matched": matched,
+        "returned": len(features),
+        "features": features,
     }

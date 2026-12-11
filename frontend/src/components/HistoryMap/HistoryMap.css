@@ -1,0 +1,7 @@
+.history-map {
+  height: 420px;
+  margin-top: 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}

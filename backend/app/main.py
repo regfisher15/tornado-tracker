@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+
 from .config import settings
 from .db import SessionLocal, get_session, init_db
 from .live import manager

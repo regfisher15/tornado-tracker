@@ -1,12 +1,20 @@
 
+import { useState } from "react";
 import "./HistoryPage.css";
-import useHistoryStats from "../../hooks/useHistoryStats";
-import StatCard from "../../components/StatCard/StatCard";
+import useHistoryStats from "../../hooks/useHistoryStats.js";
+import StatCard from "../../components/StatCard/StatCard.jsx";
+import FilterBar from "../../components/FilterBar/FilterBar.jsx";
 
+const DEFAULT_FILTERS = {
+    yearMin: 1950,
+    yearMax: "", 
+    ratings: [],
+    state: ""
+};
 
 const HistoryPage = () => {
-
-    const {stats, loading, error } = useHistoryStats();
+    const [filters, setFilters] = useState(DEFAULT_FILTERS);
+    const {stats, loading, error } = useHistoryStats(filters);
 
     if (loading) {
         return <p className="muted" style={{ padding: 16 }}>Loading history...</p>
@@ -21,11 +29,12 @@ const HistoryPage = () => {
 
     return (
         <div className="history">
+            <FilterBar filters={filters} onFilterChange={setFilters}/>
             <div className="stat-row">
                 <StatCard label="Tornadoes" value={stats.total} />
                 <StatCard label="Deaths" value={stats.fatalities} />
                 <StatCard label="Injuries" value={stats.injuries} />
-                <StatCard label="Violent (F/EF4-5" value={violent} />
+                <StatCard label="Violent (F/EF4-5)" value={violent} />
             </div>
         </div>
     )

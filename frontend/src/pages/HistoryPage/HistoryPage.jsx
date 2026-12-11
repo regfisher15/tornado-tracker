@@ -23,7 +23,7 @@ const HistoryPage = () => {
         return <p className="muted" style={{ padding: 16 }}>Loading history...</p>
     }
     if (error) {
-        return <p className="error" style={{ padding: 16 }}>Could not load error: {error}</p>
+        return <p className="error" style={{ padding: 16 }}>Could not load history: {error}</p>
     }
 
     const violent = stats.by_magnitude
@@ -43,7 +43,7 @@ const HistoryPage = () => {
             <HistoryMap tracks={tracks}/>
             {tracks &&
                 <p className="muted">
-                    Showing {tracks.returned.toLocaleString()} of {tracks.matched.toLocaleString()}
+                    Showing {tracks.returned.toLocaleString()} of {tracks.matched.toLocaleString()} tornadoes
                 </p>
             }
         </div>

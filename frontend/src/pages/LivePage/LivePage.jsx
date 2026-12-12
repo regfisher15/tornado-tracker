@@ -8,6 +8,8 @@ import AlertItem from "../../components/AlertItem/AlertItem.jsx";
 import FilterList from "../../components/FilterList/FilterList.jsx";
 import NearMePanel from "../../components/NearMePanel/NearMePanel";
 import FlyToLocation from "../../components/FlyToLocation/FlyToLocation.jsx";
+import GlowFilter from "../../components/GlowFilter/GlowFilter.jsx";
+import "./LivePage.css";
 
 
 const LivePage = () => {
@@ -49,6 +51,7 @@ const LivePage = () => {
 
   return (
     <div className="layout">
+      <GlowFilter id="alert-glow" blur={3} />
       <aside className="sidebar">
         <h1>Tornado Tracker</h1>
         <p className="muted">
@@ -122,7 +125,7 @@ const LivePage = () => {
           <CircleMarker
             center={[me.lat, me.lon]}
             radius={8}
-            pathOptions={{ color: "#ffffff", weight: 2, fillColor: "#2563eb", fillOpacity: 1 }}
+            pathOptions={{ color: "#e8f0ff", weight: 2, fillColor: "#4f7dff", fillOpacity: 1 }}
           />
         )}
       </MapContainer>

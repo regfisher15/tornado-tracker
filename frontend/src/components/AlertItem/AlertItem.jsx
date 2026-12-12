@@ -3,7 +3,7 @@ import "./AlertItem.css";
 
 const AlertItem = ({ event, area, expires, distanceMiles }) => {
     return (
-        <li className="alert-item" style={{ borderLeftColor: styleFor(event) }}>
+        <li className="alert-item" style={{ "--alert-color": styleFor(event) }}>
             <strong>{event}</strong>
             {area && <div>{area}</div>}
             {expires && (

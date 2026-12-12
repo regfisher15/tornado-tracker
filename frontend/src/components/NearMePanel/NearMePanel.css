@@ -1,19 +1,46 @@
-.near-me { 
-    margin: 12px 0; 
+.near-me {
+  margin: 14px 0;
 }
 
-.near-me button { 
-    padding: 6px 10px; 
-    margin-right: 8px; 
-    border: 0; 
-    border-radius: 4px; 
-    background: #2563eb; 
-    color: #fff; 
-    cursor: pointer; 
+.near-me button {
+  padding: 7px 14px;
+  margin-right: 8px;
+  border: 1px solid rgba(122, 162, 255, 0.5);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #5a86ff, #3d63e0);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 0 14px rgba(79, 125, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: box-shadow 0.15s, filter 0.15s;
 }
 
-.near-me button.link { 
-    background: transparent; 
-    color: #9ca3af; 
-    text-decoration: underline; 
+.near-me button:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 0 22px rgba(79, 125, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.near-me button:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.near-me button.link {
+  padding: 7px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  text-decoration: underline;
+  box-shadow: none;
+}
+
+.near-me button.link:hover {
+  filter: none;
+  color: var(--accent-glow);
+  box-shadow: none;
+}
+
+.near-me button.link:focus-visible {
+  box-shadow: var(--accent-ring);
 }

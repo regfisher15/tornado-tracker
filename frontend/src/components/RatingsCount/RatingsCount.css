@@ -1,47 +1,50 @@
 .ratings-container {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
     padding: 14px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(10px);
 }
 
-/* Header: title plus the "All matching tornadoes" note */
 .ratings-container .header {
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
 .ratings-container h2 {
     margin: 0 0 2px;
-    font-size: 1rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-glow);
+    text-shadow: 0 0 12px rgba(79, 125, 255, 0.6);
 }
 
-/* The list: no bullets or browser indent, rows evenly spaced */
 .rating-rows {
     list-style: none;
     margin: 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
 }
 
-/* Top line of a row: dot, label, then count and percent pushed right */
 .rating-row__top {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 7px;
     font-size: 0.9rem;
 }
 
 .rating-row__dot {
     flex: none;
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--rating-color);
+    box-shadow: 0 0 8px var(--rating-color), 0 0 2px var(--rating-color);
 }
 
 .rating-row__label {
@@ -49,29 +52,30 @@
 }
 
 .rating-row__count {
-    margin-left: auto; /* takes up the free space, pushing itself and the percent right */
-    color: var(--text);
-    font-variant-numeric: tabular-nums; /* every digit the same width, so numbers line up */
+    margin-left: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #f2f6ff;
+    text-shadow: 0 0 10px color-mix(in srgb, var(--rating-color) 70%, transparent);
 }
 
 .rating-row__percent {
-    min-width: 3.2em; /* same width in every row, so the percents form a column */
+    min-width: 3.2em;
     text-align: right;
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;
 }
 
-/* The bar: a faint full-width track with the colored fill inside */
 .rating-row__track {
     height: 4px;
-    background: var(--panel-raised);
+    background: rgba(122, 162, 255, 0.08);
     border-radius: 999px;
-    overflow: hidden; /* keeps the fill's ends rounded */
 }
 
 .rating-row__fill {
     height: 100%;
     background: var(--rating-color);
     border-radius: 999px;
-    transition: width 0.4s ease; /* bars slide to their new length when filters change */
+    box-shadow: 0 0 10px var(--rating-color), 0 0 3px var(--rating-color);
+    transition: width 0.4s ease;
 }

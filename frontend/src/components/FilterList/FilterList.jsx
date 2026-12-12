@@ -12,7 +12,7 @@ const FilterList = ({ eventTypes, counts, hidden, onToggle }) => {
                             checked={!hidden.has(event)}
                             onChange={() => onToggle(event)}
                         />
-                        <span className="swatch" style={{ background: styleFor(event) }} />
+                        <span className="swatch" style={{ "--swatch-color": styleFor(event) }} />
                         {labelFor(event)} ({counts[event] ?? 0})
                     </label>
                 </li>

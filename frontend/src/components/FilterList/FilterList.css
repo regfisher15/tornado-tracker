@@ -1,24 +1,50 @@
-.filter-list { 
-    list-style: none; 
-    padding: 0; 
-    margin: 12px 0; 
+.filter-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
 }
 
-.filter-list li { 
-    margin: 4px 0; 
-    font-size: 0.85rem; 
+.filter-list li {
+  margin: 2px 0;
+  font-size: 0.85rem;
 }
 
-.filter-list label { 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-    cursor: pointer; 
+.filter-list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, opacity 0.15s;
 }
 
-.filter-list .swatch { 
-    width: 12px; 
-    height: 12px; 
-    border-radius: 2px; 
-    display: inline-block; 
+.filter-list label:hover {
+  background: rgba(79, 125, 255, 0.1);
+}
+
+.filter-list label:has(input:not(:checked)) {
+  opacity: 0.45;
+}
+
+.filter-list input {
+  accent-color: var(--accent);
+}
+
+.filter-list input:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.filter-list .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--swatch-color);
+  box-shadow: 0 0 8px var(--swatch-color), 0 0 2px var(--swatch-color);
+}
+
+.filter-list label:has(input:not(:checked)) .swatch {
+  box-shadow: none;
 }

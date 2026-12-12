@@ -1,0 +1,152 @@
+.layout {
+  display: flex;
+  height: 100%;
+  background:
+    radial-gradient(900px 600px at 0% -10%, rgba(79, 125, 255, 0.14), transparent 60%),
+    var(--neon-bg);
+}
+
+.sidebar {
+  position: relative;
+  z-index: 1;
+  width: 320px;
+  padding: 18px 16px;
+  overflow-y: auto;
+  background: var(--glass);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.45), 1px 0 18px rgba(79, 125, 255, 0.08);
+  color: var(--text);
+}
+
+.sidebar h1 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  letter-spacing: 0.02em;
+  color: #f2f6ff;
+  text-shadow: 0 0 18px rgba(122, 162, 255, 0.55);
+}
+
+.sidebar .live {
+  text-shadow: 0 0 10px rgba(134, 239, 172, 0.6);
+  animation: live-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes live-pulse {
+  50% { text-shadow: 0 0 4px rgba(134, 239, 172, 0.25); opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar .live { animation: none; }
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 10px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(79, 125, 255, 0.25);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(122, 162, 255, 0.5);
+}
+
+@supports (-moz-appearance: none) {
+  .sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(79, 125, 255, 0.4) transparent;
+  }
+}
+
+/* isolate keeps Leaflet's high z-index panes inside the map, under the sidebar's shadow */
+.map {
+  flex: 1;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+}
+
+.map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(0.7) contrast(1.05) saturate(0.4);
+}
+
+/* Navy wash over the street tiles only: z-index sits between the tile pane (200)
+   and the alert shapes (400), and the "color" blend tints without darkening */
+.map::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 250;
+  background: #1d3a8a;
+  mix-blend-mode: color;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.map .leaflet-overlay-pane svg {
+  filter: url(#alert-glow);
+}
+
+.map .leaflet-bar {
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+
+.map .leaflet-bar a {
+  background: var(--glass-raised);
+  color: var(--text);
+  border-bottom-color: var(--glass-border);
+}
+
+.map .leaflet-bar a:hover {
+  background: rgba(79, 125, 255, 0.25);
+  color: #fff;
+}
+
+.map .leaflet-control-attribution {
+  background: rgba(6, 9, 19, 0.7);
+  color: var(--text-muted);
+}
+
+.map .leaflet-control-attribution a {
+  color: var(--accent-glow);
+}
+
+.map .leaflet-popup-content-wrapper,
+.map .leaflet-popup-tip {
+  background: var(--glass-raised);
+  color: var(--text);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--panel-shadow), 0 0 18px rgba(79, 125, 255, 0.15);
+  backdrop-filter: blur(8px);
+}
+
+.map .leaflet-popup-content-wrapper {
+  border-radius: 10px;
+}
+
+.map .leaflet-popup-content strong {
+  color: #f2f6ff;
+}
+
+.map a.leaflet-popup-close-button {
+  color: var(--text-muted);
+}
+
+.map a.leaflet-popup-close-button:hover {
+  color: var(--accent-glow);
+}
+
+@media (max-width: 700px) {
+  .layout { flex-direction: column-reverse; }
+  .sidebar { width: 100%; max-height: 40%; border-right: 0; border-top: 1px solid var(--glass-border); }
+}

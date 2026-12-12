@@ -5,6 +5,7 @@ import { feature } from "topojson-client";
 import usTopology from "us-atlas/states-10m.json";
 import { styleForRating } from "../../ratingStyles";
 import { STATES } from "../../states.js";
+import GlowFilter from "../GlowFilter/GlowFilter.jsx";
 import "./HistoryMap.css";
 
 
@@ -147,8 +148,9 @@ const STATES_GEOJSON = feature(usTopology, usTopology.objects.states);
 // Outlines only. The land used to be filled with #101419, the same color as the map
 // background, so the fill was invisible but still cost time on every redraw.
 const STATE_STYLE = {
-  color: "#ffffff",
-  weight: 0.75,
+  color: "#7aa2ff",
+  weight: 0.8,
+  opacity: 0.55,
   fill: false,
 };
 
@@ -360,6 +362,8 @@ const HistoryMap = ({ tracks, updating, state }) => {
 
   return (
     <div className="history-map-wrap">
+      <GlowFilter id="track-glow" />
+
       <MapContainer
         renderer={renderer}
         bounds={LOWER_48}

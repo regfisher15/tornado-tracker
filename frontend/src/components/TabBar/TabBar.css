@@ -2,8 +2,9 @@
   display: flex;
   gap: 4px;
   padding: 0 12px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
+  background: var(--neon-bg);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 1px 18px rgba(79, 125, 255, 0.08);
 }
 
 .tab {
@@ -14,6 +15,7 @@
   color: var(--text-muted);
   font: inherit;
   cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
 }
 
 .tab:hover {
@@ -21,11 +23,13 @@
 }
 
 .tab-active {
-  color: var(--text);
-  border-bottom-color: var(--text);
+  color: #f2f6ff;
+  border-bottom-color: var(--accent);
+  text-shadow: 0 0 12px rgba(122, 162, 255, 0.7);
+  box-shadow: 0 6px 14px -8px var(--accent);
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: var(--accent-ring);
 }

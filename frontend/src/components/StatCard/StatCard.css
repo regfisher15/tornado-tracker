@@ -1,20 +1,40 @@
 .stat-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+/* lit top edge */
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-glow), transparent);
+  opacity: 0.6;
 }
 
 .stat-value {
   font-size: 1.75rem;
-  font-weight: 600;
-  color: var(--text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: #f2f6ff;
+  text-shadow: 0 0 18px rgba(122, 162, 255, 0.45);
 }
 
 .stat-label {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }

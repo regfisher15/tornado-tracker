@@ -1,13 +1,14 @@
-/* One panel, every group lined up along the bottom edge */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 16px 24px;
   padding: 12px 16px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(10px);
 }
 
 .filter-group {
@@ -20,24 +21,49 @@
 .filter-group legend {
   padding: 0;
   margin-bottom: 6px;
-  font-size: 0.85rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .filter-hint {
   opacity: 0.75;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
-.filter-bar select {
+.filter-bar select,
+.rating-chip,
+.filter-reset {
   height: 34px;
   padding: 0 10px;
-  background: var(--panel-raised);
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
   color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 6px;
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, color 0.15s, background 0.15s;
+}
+
+.filter-bar select:hover,
+.filter-reset:hover {
+  border-color: var(--accent-glow);
+  box-shadow: 0 0 12px rgba(79, 125, 255, 0.35);
+}
+
+.filter-bar select:focus-visible,
+.rating-chip:focus-visible,
+.filter-reset:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.filter-bar select option {
+  background: #101829;
+  color: var(--text);
 }
 
 .year-range {
@@ -56,31 +82,26 @@
   gap: 6px;
 }
 
-/* Toggle chips. --chip-color is the rating's track color, set inline. */
 .rating-chip {
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
-  padding: 0 10px;
-  background: var(--panel-raised);
-  border: 1px solid var(--border);
-  border-radius: 6px;
   color: var(--text-muted);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
 }
 
 .rating-chip:hover {
   color: var(--text);
   border-color: var(--chip-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--chip-color) 35%, transparent);
 }
 
 .rating-chip[aria-pressed="true"] {
   color: var(--text);
   border-color: var(--chip-color);
-  background: color-mix(in srgb, var(--chip-color) 18%, var(--panel-raised));
+  background: color-mix(in srgb, var(--chip-color) 16%, var(--glass-raised));
+  box-shadow:
+    0 0 14px color-mix(in srgb, var(--chip-color) 45%, transparent),
+    inset 0 0 10px color-mix(in srgb, var(--chip-color) 20%, transparent);
 }
 
 .rating-chip__swatch {
@@ -88,22 +109,12 @@
   height: 10px;
   border-radius: 50%;
   background: var(--chip-color);
+  box-shadow: 0 0 8px var(--chip-color);
 }
 
 .filter-reset {
-  height: 34px;
   margin-left: auto;
   padding: 0 14px;
   background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.filter-reset:hover {
-  color: var(--text);
-  border-color: var(--text-muted);
+  color: var(--accent-glow);
 }

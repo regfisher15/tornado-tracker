@@ -1,8 +1,17 @@
 .alert-item {
-  padding: 8px 10px;
+  padding: 9px 12px;
   margin-bottom: 8px;
-  background: #1f2937;
-  border-left: 4px solid #555;
-  border-radius: 4px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--alert-color, #555) 16%, transparent), transparent 55%),
+    var(--glass-raised);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--alert-color, #555);
+  border-radius: 6px;
+  box-shadow: -4px 0 14px -6px var(--alert-color, #555), 0 4px 14px rgba(0, 0, 0, 0.35);
   font-size: 0.9rem;
+}
+
+.alert-item strong {
+  color: #f2f6ff;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--alert-color, #555) 60%, transparent);
 }

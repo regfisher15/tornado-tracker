@@ -1,22 +1,12 @@
 import { STATES } from "../../states.js";
 import { DEFAULT_FILTERS, FIRST_YEAR, LAST_YEAR, isDefaultFilters } from "../../historyQuery.js";
-import { styleForRating } from "../../ratingStyles";
+import { RATINGS, styleForRating } from "../../ratingStyles";
 import "./FilterBar.css";
 
 const YEARS = Array.from(
   { length: LAST_YEAR - FIRST_YEAR + 1 },
   (_, i) => FIRST_YEAR + i
 );
-
-const RATINGS = [
-  { value: 0, label: "0" },
-  { value: 1, label: "1" },
-  { value: 2, label: "2" },
-  { value: 3, label: "3" },
-  { value: 4, label: "4" },
-  { value: 5, label: "5" },
-  { value: -9, label: "Unrated" },
-];
 
 const FilterBar = ({ filters, onFilterChange }) => {
     // Changes are applied to the latest filters (not the ones from this render), so two

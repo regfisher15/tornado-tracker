@@ -343,6 +343,16 @@ const FlyToState = ({ state, renderer }) => {
   return null;
 };
 
+// The map badge's text: how many of the matching tornadoes are drawn. The API returns the
+// strongest first, up to its limit, so when it's cut off, say which ones are shown.
+const trackSummary = ({ matched, returned }) => {
+  if (matched === 0) return "No tornadoes match these filters";
+  if (returned === matched) {
+    return `Showing all ${matched.toLocaleString()} ${matched === 1 ? "tornado" : "tornadoes"}`;
+  }
+  return `Showing the ${returned.toLocaleString()} strongest of ${matched.toLocaleString()}`;
+};
+
 const HistoryMap = ({ tracks, updating, state }) => {
   // One canvas for all shapes instead of thousands of SVG elements. padding 0.5 draws
   // half a screen past each edge, so panning doesn't reveal undrawn areas.
@@ -373,8 +383,10 @@ const HistoryMap = ({ tracks, updating, state }) => {
         <Inset key={inset.state} inset={inset} tracks={tracks} />
       ))}
 
-      {updating && (
-        <div className="history-map__status" role="status">Updating…</div>
+      {(updating || tracks) && (
+        <div className="history-map__status" role="status">
+          {updating ? "Updating…" : trackSummary(tracks)}
+        </div>
       )}
     </div>
   );

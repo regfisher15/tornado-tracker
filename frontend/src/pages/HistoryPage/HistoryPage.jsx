@@ -6,6 +6,7 @@ import useHistoryTracks from "../../hooks/useHistoryTracks.js";
 import StatCard from "../../components/StatCard/StatCard.jsx";
 import FilterBar from "../../components/FilterBar/FilterBar.jsx";
 import HistoryMap from "../../components/HistoryMap/HistoryMap.jsx";
+import RatingsCount from "../../components/RatingsCount/RatingsCount.jsx";
 import { DEFAULT_FILTERS } from "../../historyQuery.js";
 
 const HistoryPage = () => {
@@ -34,12 +35,10 @@ const HistoryPage = () => {
                 <StatCard label="Violent (F/EF4-5)" value={violent} />
             </div>
 
-            <HistoryMap tracks={tracks} updating={tracksLoading} state={filters.state}/>
-            {tracks &&
-                <p className="muted">
-                    Showing {tracks.returned.toLocaleString()} of {tracks.matched.toLocaleString()} tornadoes
-                </p>
-            }
+            <div className="map-and-ratings">
+                <HistoryMap tracks={tracks} updating={tracksLoading} state={filters.state}/>
+                <RatingsCount total={stats.total} byMagnitude={stats.by_magnitude}/>
+            </div>
         </div>
     )
 }

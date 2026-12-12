@@ -1,3 +1,15 @@
+// Every F/EF rating, in display order. -9 means unrated (the API sends unrated as null).
+// Shared by the filter chips and the ratings panel.
+export const RATINGS = [
+  { value: 0, label: "0" },
+  { value: 1, label: "1" },
+  { value: 2, label: "2" },
+  { value: 3, label: "3" },
+  { value: 4, label: "4" },
+  { value: 5, label: "5" },
+  { value: -9, label: "Unrated" },
+];
+
 const RATING_STYLES = {
     0: { color: "#fde047", weight: 1.5 },
     1: { color: "#fb923c", weight: 2 },

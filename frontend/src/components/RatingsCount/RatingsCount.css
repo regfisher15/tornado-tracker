@@ -1,0 +1,77 @@
+.ratings-container {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+/* Header: title plus the "All matching tornadoes" note */
+.ratings-container .header {
+    margin-bottom: 16px;
+}
+
+.ratings-container h2 {
+    margin: 0 0 2px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* The list: no bullets or browser indent, rows evenly spaced */
+.rating-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Top line of a row: dot, label, then count and percent pushed right */
+.rating-row__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.rating-row__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--rating-color);
+}
+
+.rating-row__label {
+    color: var(--text);
+}
+
+.rating-row__count {
+    margin-left: auto; /* takes up the free space, pushing itself and the percent right */
+    color: var(--text);
+    font-variant-numeric: tabular-nums; /* every digit the same width, so numbers line up */
+}
+
+.rating-row__percent {
+    min-width: 3.2em; /* same width in every row, so the percents form a column */
+    text-align: right;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* The bar: a faint full-width track with the colored fill inside */
+.rating-row__track {
+    height: 4px;
+    background: var(--panel-raised);
+    border-radius: 999px;
+    overflow: hidden; /* keeps the fill's ends rounded */
+}
+
+.rating-row__fill {
+    height: 100%;
+    background: var(--rating-color);
+    border-radius: 999px;
+    transition: width 0.4s ease; /* bars slide to their new length when filters change */
+}

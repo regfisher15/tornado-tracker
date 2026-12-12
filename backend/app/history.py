@@ -8,6 +8,7 @@ from geoalchemy2.elements import WKTElement
 
 from .db import SessionLocal, init_db
 from .models import Tornado
+from .towns import name_tornadoes
 
 def parse_tornado(row: dict) -> dict | None:
     """Turn one CSV row (a dict of text) into values for a Tornado.
@@ -70,6 +71,8 @@ def load_tornadoes(path: str, batch_size: int = 5000) -> tuple[int, int]:
             session.add_all([Tornado(**values) for values in good])
             session.commit()
             loaded += len(good)
+        # Reloading wipes the names, so work them out again (does nothing until towns are loaded)
+        name_tornadoes(session)
     return loaded, skipped
 
 

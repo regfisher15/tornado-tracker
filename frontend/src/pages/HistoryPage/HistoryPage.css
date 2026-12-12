@@ -23,3 +23,21 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   gap: 16px;
 }
+
+@media (max-width: 900px) {
+  .map-and-ratings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .history {
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .stat-row {
+    gap: 10px;
+  }
+}
+

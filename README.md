@@ -139,6 +139,30 @@ with the new file name.
 To load a deployed database, run the same command with `-e DATABASE_URL=...` pointing at
 it. Turn on the database's TCP proxy temporarily, then remove it afterward.
 
+### Town names
+
+The archive has no town names, so each tornado is named after a town near its track:
+the most populous town within 5 miles of the track, or else the closest town within
+25 miles. It's an estimate (the tracks are straight lines), so the page shows it as
+"near ...". The towns come from [GeoNames](https://www.geonames.org/) (CC BY 4.0, credited
+on the map) and ship with the repo at `backend/data/us_towns.csv`. Load them once, after
+the tornadoes:
+
+```bash
+docker compose exec backend python -m app.towns data/us_towns.csv
+```
+
+The rule gets some famous tornadoes wrong: on a long path the biggest town isn't always
+the one the tornado is known for (Xenia, not Beavercreek), and some places are too small
+or unincorporated to be in the town list (Beauregard, Picher). `backend/data/famous_tornadoes.csv`
+gives those their real names, which the page shows without "near". Each row is matched to
+one tornado by date, state, rating, deaths, and injuries; the loader prints a warning for
+any row that no longer matches (for example, if a newer archive revises an injury count).
+
+Reloading the tornadoes later works out the names again automatically. To refresh the
+towns, download `cities500.zip` from https://download.geonames.org/export/dump/ and run
+`python scripts/extract_towns.py path/to/cities500.zip data/us_towns.csv`.
+
 Notes on the data:
 
 - Older tornadoes use the original F scale, and many recent ones have no rating yet.

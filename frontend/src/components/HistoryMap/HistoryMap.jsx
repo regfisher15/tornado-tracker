@@ -376,7 +376,13 @@ const HistoryMap = ({ tracks, updating, state }) => {
       >
         <LockToStartView />
         <FlyToState state={state} renderer={renderer} />
-        <GeoJSON data={STATES_GEOJSON} style={STATE_STYLE} interactive={false} />
+        <GeoJSON
+          data={STATES_GEOJSON}
+          style={STATE_STYLE}
+          interactive={false}
+          // Town names on this page come from GeoNames (CC BY 4.0), which requires credit
+          attribution='Town names: <a href="https://www.geonames.org/">GeoNames</a>'
+        />
 
         {tracks && (
           <TrackLayer tracks={tracks} />

@@ -6,7 +6,7 @@ from app.db import SessionLocal
 from app.models import Tornado
 
 
-def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0):
+def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0, length_miles=1.0):
     """Insert one tornado straight into the test database."""
     with SessionLocal() as session:
         session.add(
@@ -19,7 +19,7 @@ def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0
                 magnitude=magnitude,
                 fatalities=fatalities,
                 injuries=injuries,
-                length_miles=1.0,
+                length_miles=length_miles,
                 width_yards=100,
                 track=WKTElement("POINT(-97.0 32.0)", srid=4326),
             )
@@ -43,6 +43,25 @@ def test_stats_totals_and_groupings(client):
     assert data["injuries"] == 61
     assert data["by_month"] == [{"month": 5, "count": 2}, {"month": 6, "count": 2}]
     assert data["by_year"][0] == {"year": 1999, "count": 1}
+
+
+def test_stats_longest_path_skips_old_records(client):
+    add_tornado(1953, state="LA", length_miles=234.7)  # before the cutoff: ignored
+    add_tornado(2011, state="AL", length_miles=132.0)
+    add_tornado(2021, state="TN", length_miles=168.53)
+    data = client.get("/api/history/stats").json()
+    assert data["longest_path"] == {
+        "year": 2021, "state": "TN", "length_miles": 168.53, "place": None, "place_state": None,
+        "place_known": False,
+    }
+    assert data["longest_path_since"] == 1995
+
+
+def test_stats_longest_path_none_before_cutoff(client):
+    add_tornado(1953, state="LA", length_miles=234.7)
+    data = client.get("/api/history/stats", params={"year_max": 1970}).json()
+    assert data["total"] == 1
+    assert data["longest_path"] is None
 
 
 def test_stats_year_filter(client):

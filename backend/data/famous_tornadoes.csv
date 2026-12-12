@@ -1,0 +1,71 @@
+date,state,magnitude,deaths,injuries,name,name_state
+1952-03-21,AR,4,50,325,Judsonia,AR
+1952-03-21,AR,4,29,180,Cotton Plant,AR
+1953-04-30,GA,4,18,300,Warner Robins,GA
+1953-05-11,TX,5,114,597,Waco,TX
+1953-06-08,MI,5,116,844,Flint–Beecher,MI
+1953-06-09,MA,4,94,1228,Worcester,MA
+1953-12-05,MS,5,38,270,Vicksburg,MS
+1955-05-25,OK,5,20,280,Blackwell,OK
+1955-05-25,OK,5,80,273,Udall,KS
+1956-04-03,MI,5,17,292,Hudsonville–Standale,MI
+1957-05-15,TX,4,21,80,Silverton,TX
+1957-05-20,KS,5,44,207,Ruskin Heights,MO
+1957-06-20,ND,5,10,103,Fargo,ND
+1958-06-04,WI,5,21,74,Colfax,WI
+1959-02-10,MO,4,21,345,St. Louis,MO
+1964-04-03,TX,5,7,111,Wichita Falls,TX
+1964-10-03,LA,4,22,165,Larose,LA
+1966-03-03,MS,5,58,518,Jackson,MS
+1966-06-08,KS,5,16,450,Topeka,KS
+1966-10-14,IA,5,6,172,Belmond,IA
+1967-04-21,IL,4,33,500,Oak Lawn,IL
+1967-04-21,IL,4,24,450,Belvidere,IL
+1968-05-15,IA,5,13,462,Charles City,IA
+1968-05-15,IA,5,5,156,Oelwein,IA
+1968-05-15,AR,4,35,364,Jonesboro,AR
+1968-06-13,MN,5,9,150,Tracy,MN
+1970-05-11,TX,5,26,500,Lubbock,TX
+1973-05-06,TX,5,0,0,Valley Mills,TX
+1974-04-03,OH,5,36,1150,Xenia,OH
+1974-04-03,KY,5,31,270,Brandenburg,KY
+1974-04-03,IN,5,3,210,Sayler Park,OH
+1974-04-03,AL,5,28,267,Tanner,AL
+1974-04-03,AL,5,16,190,Tanner,AL
+1974-04-03,AL,5,28,272,Guin,AL
+1976-04-19,TX,5,0,11,Brownwood,TX
+1976-06-13,IA,5,0,9,Jordan,IA
+1977-04-04,AL,5,22,130,Smithfield,AL
+1979-04-10,TX,4,42,1740,Wichita Falls,TX
+1979-10-03,CT,4,3,500,Windsor Locks,CT
+1984-06-07,WI,5,9,200,Barneveld,WI
+1985-05-31,OH,5,18,310,Niles–Wheatland,OH
+1987-05-22,TX,4,30,121,Saragosa,TX
+1989-11-15,AL,4,21,463,Huntsville,AL
+1990-03-13,KS,5,1,60,Hesston,KS
+1990-08-28,IL,5,29,350,Plainfield,IL
+1991-04-26,KS,5,17,225,Andover,KS
+1992-06-16,MN,5,1,35,Chandler–Lake Wilson,MN
+1994-03-27,AL,4,22,150,Piedmont,AL
+1996-07-18,WI,5,0,12,Oakfield,WI
+1997-05-27,TX,5,27,12,Jarrell,TX
+1998-02-22,FL,3,25,150,Kissimmee,FL
+1998-04-08,AL,5,32,259,Oak Grove,AL
+1998-04-16,TN,5,3,36,Lawrenceburg,TN
+1999-05-03,OK,5,36,583,Bridge Creek–Moore,OK
+2005-11-06,KY,3,24,238,Evansville,IN
+2007-05-04,KS,5,11,63,Greensburg,KS
+2008-05-10,OK,4,21,350,Picher,OK
+2008-05-25,IA,5,9,70,Parkersburg,IA
+2011-04-27,MS,5,3,6,Philadelphia,MS
+2011-04-27,MS,5,23,137,Smithville,MS
+2011-04-27,AL,5,72,145,Hackleburg–Phil Campbell,AL
+2011-04-27,AL,4,64,1500,Tuscaloosa–Birmingham,AL
+2011-04-27,AL,5,25,0,Rainsville,AL
+2011-04-27,GA,4,20,335,Ringgold,GA
+2011-05-22,MO,5,158,1150,Joplin,MO
+2011-05-24,OK,5,9,181,El Reno–Piedmont,OK
+2013-05-20,OK,5,24,212,Moore,OK
+2015-12-26,TX,4,10,468,Garland–Rowlett,TX
+2019-03-03,AL,4,23,90,Beauregard,AL
+2021-12-10,TN,4,57,515,Mayfield,KY

@@ -19,6 +19,13 @@ def init_db() -> None:
         conn.execute(
             text("ALTER TABLE alerts ADD COLUMN IF NOT EXISTS active boolean NOT NULL DEFAULT true")
         )
+        conn.execute(
+            text(
+                "ALTER TABLE tornadoes ADD COLUMN IF NOT EXISTS place varchar, "
+                "ADD COLUMN IF NOT EXISTS place_state varchar(2), "
+                "ADD COLUMN IF NOT EXISTS place_known boolean NOT NULL DEFAULT false"
+            )
+        )
 
 
 def get_session() -> Iterator[Session]:

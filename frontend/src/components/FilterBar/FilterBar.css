@@ -118,3 +118,31 @@
   background: transparent;
   color: var(--accent-glow);
 }
+
+/* Fingers need bigger targets than a mouse pointer */
+@media (pointer: coarse) {
+  .filter-bar select,
+  .rating-chip,
+  .filter-reset {
+    height: 42px;
+  }
+
+  .rating-chip {
+    padding: 0 14px;
+  }
+}
+
+/* The hidden Reset button would wrap onto an empty row of its own,
+   so pin it to the corner instead */
+@media (max-width: 600px) {
+  .filter-bar {
+    position: relative;
+  }
+
+  .filter-reset {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    height: 32px;
+  }
+}

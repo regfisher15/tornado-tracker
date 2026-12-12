@@ -102,6 +102,52 @@
   height: 90px;
 }
 
+/* Once the map is full width, size it by shape instead of screen height so the
+   lower 48 fills it. The cap leaves room to scroll past (swipes on the map pan it) */
+@media (max-width: 900px) {
+  .history-map {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 70dvh;
+  }
+}
+
+@media (max-width: 600px) {
+  .history-map {
+    aspect-ratio: 1;
+    max-height: 60dvh;
+  }
+
+  .history-map__status {
+    top: 8px;
+    right: 8px;
+    font-size: 0.7rem;
+  }
+
+  .history-inset {
+    bottom: 8px;
+  }
+
+  .history-inset--alaska {
+    left: 8px;
+  }
+
+  .history-inset--hawaii {
+    left: 116px;
+  }
+
+  .history-inset--alaska .history-inset__map {
+    width: 100px;
+    height: 68px;
+  }
+
+  .history-inset--hawaii .history-inset__map {
+    width: 80px;
+    height: 52px;
+  }
+}
+
 .history-inset__label {
   position: absolute;
   top: 4px;

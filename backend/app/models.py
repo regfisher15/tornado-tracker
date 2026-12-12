@@ -1,7 +1,7 @@
 from datetime import date, datetime
 
-from geoalchemy2 import Geometry
-from sqlalchemy import Boolean, Date, DateTime, Float, Integer, SmallInteger, String, Text, true
+from geoalchemy2 import Geography, Geometry
+from sqlalchemy import Boolean, Date, DateTime, Float, Integer, SmallInteger, String, Text, false, true
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -74,3 +74,23 @@ class Tornado(Base):
     # just the start point, and has_end_point is False.
     track = mapped_column(Geometry("GEOMETRY", srid=4326), nullable=False)
     has_end_point: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    # The town the tornado is named after (see towns.py). Usually worked out from the
+    # track, an estimate shown as "near ..."; place_known is True when it's the name the
+    # tornado is actually known by, from data/famous_tornadoes.csv. None when no town is close.
+    place: Mapped[str | None] = mapped_column(String)
+    place_state: Mapped[str | None] = mapped_column(String(2))
+    place_known: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+
+
+class Town(Base):
+    """A US town or city from GeoNames, used to name tornadoes."""
+
+    __tablename__ = "towns"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String)
+    state: Mapped[str] = mapped_column(String(2))
+    population: Mapped[int] = mapped_column(Integer)
+    # Geography (not Geometry) so distances come out in meters, not degrees
+    geog = mapped_column(Geography("POINT", srid=4326), nullable=False)

@@ -8,6 +8,10 @@ from .models import Tornado
 
 router = APIRouter(prefix="/api/history", tags=["history"])
 
+# Older records often joined a family of separate tornadoes into one long path, so the
+# longest-path stat only looks at modern damage surveys
+LONGEST_PATH_SINCE = 1995
+
 
 def tornado_filters(
     year_min: int = Query(1950, ge=1950),
@@ -59,10 +63,38 @@ def stats(
         ).where(*conditions)
     ).one()
 
+    longest_path = session.execute(
+        select(
+            Tornado.year,
+            Tornado.state,
+            Tornado.length_miles,
+            Tornado.place,
+            Tornado.place_state,
+            Tornado.place_known,
+        ).where(*conditions, Tornado.year >= LONGEST_PATH_SINCE)
+        .order_by(Tornado.length_miles.desc())
+        .limit(1)
+    ).first()
+
+    longest = (
+        {
+            "year": longest_path.year,
+            "state": longest_path.state,
+            "length_miles": longest_path.length_miles,
+            "place": longest_path.place,
+            "place_state": longest_path.place_state,
+            "place_known": longest_path.place_known,
+        }
+        if longest_path
+        else None
+    )
+
     return {
         "total": total,
         "fatalities": fatalities,
         "injuries": injuries,
+        "longest_path": longest,
+        "longest_path_since": LONGEST_PATH_SINCE,
         "by_year": [{"year": y, "count": c} for y, c in count_by(Tornado.year)],
         "by_month": [{"month": m, "count": c} for m, c in count_by(Tornado.month)],
         "by_magnitude": [{"magnitude": m, "count": c} for m, c in count_by(Tornado.magnitude)],

@@ -20,12 +20,10 @@ const RatingsCount = ({ total, byMagnitude }) => {
         return `${Math.round(percentage)}%`;
     };
 
-    // Look up every rating's count once, up front, so we can find the largest
     const rows = RATINGS.map((rating) => ({ ...rating, count: countFor(rating.value) }));
 
-    // The biggest count fills its whole bar; every other bar is sized relative to it
-    const maxCount = Math.max(...rows.map((row) => row.count));
-    const barWidth = (count) => (maxCount === 0 ? 0 : (count / maxCount) * 100);
+    // Each bar fills by its share of all matching tornadoes, so it matches its percentage
+    const barWidth = (count) => (total === 0 ? 0 : (count / total) * 100);
 
     return (
         <div className="ratings-container">

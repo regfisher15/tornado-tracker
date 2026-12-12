@@ -1,37 +1,52 @@
+/* One panel, every group lined up along the bottom edge */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.filter-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.filter-field select {
-  padding: 8px 10px;
-  background: var(--panel-raised);
-  color: var(--text);
+  align-items: flex-end;
+  gap: 16px 24px;
+  padding: 12px 16px;
+  background: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  font: inherit;
+  border-radius: 8px;
 }
 
 .filter-group {
   border: none;
   margin: 0;
   padding: 0;
+  min-width: 0;
 }
 
 .filter-group legend {
   padding: 0;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.filter-hint {
+  opacity: 0.75;
+}
+
+.filter-bar select {
+  height: 34px;
+  padding: 0 10px;
+  background: var(--panel-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.year-range {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.year-range__dash {
   color: var(--text-muted);
 }
 
@@ -41,15 +56,54 @@
   gap: 6px;
 }
 
-.rating-option {
+/* Toggle chips. --chip-color is the rating's track color, set inline. */
+.rating-chip {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 10px;
+  height: 34px;
+  padding: 0 10px;
   background: var(--panel-raised);
   border: 1px solid var(--border);
   border-radius: 6px;
-  color: var(--text);
+  color: var(--text-muted);
+  font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+.rating-chip:hover {
+  color: var(--text);
+  border-color: var(--chip-color);
+}
+
+.rating-chip[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--chip-color);
+  background: color-mix(in srgb, var(--chip-color) 18%, var(--panel-raised));
+}
+
+.rating-chip__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--chip-color);
+}
+
+.filter-reset {
+  height: 34px;
+  margin-left: auto;
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-reset:hover {
+  color: var(--text);
+  border-color: var(--text-muted);
 }

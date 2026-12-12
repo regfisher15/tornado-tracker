@@ -6,18 +6,12 @@ import useHistoryTracks from "../../hooks/useHistoryTracks.js";
 import StatCard from "../../components/StatCard/StatCard.jsx";
 import FilterBar from "../../components/FilterBar/FilterBar.jsx";
 import HistoryMap from "../../components/HistoryMap/HistoryMap.jsx";
-
-const DEFAULT_FILTERS = {
-    yearMin: 1950,
-    yearMax: "", 
-    ratings: [],
-    state: ""
-};
+import { DEFAULT_FILTERS } from "../../historyQuery.js";
 
 const HistoryPage = () => {
     const [filters, setFilters] = useState(DEFAULT_FILTERS);
     const { stats, loading, error } = useHistoryStats(filters);
-    const { tracks } = useHistoryTracks(filters);
+    const { tracks, loading: tracksLoading } = useHistoryTracks(filters);
 
     if (loading) {
         return <p className="muted" style={{ padding: 16 }}>Loading history...</p>
@@ -40,7 +34,7 @@ const HistoryPage = () => {
                 <StatCard label="Violent (F/EF4-5)" value={violent} />
             </div>
 
-            <HistoryMap tracks={tracks}/>
+            <HistoryMap tracks={tracks} updating={tracksLoading} state={filters.state}/>
             {tracks &&
                 <p className="muted">
                     Showing {tracks.returned.toLocaleString()} of {tracks.matched.toLocaleString()} tornadoes

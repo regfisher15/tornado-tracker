@@ -1,8 +1,8 @@
 import { STATES } from "../../states.js";
+import { DEFAULT_FILTERS, FIRST_YEAR, LAST_YEAR, isDefaultFilters } from "../../historyQuery.js";
+import { styleForRating } from "../../ratingStyles";
 import "./FilterBar.css";
 
-const FIRST_YEAR = 1950;
-const LAST_YEAR = 2025;
 const YEARS = Array.from(
   { length: LAST_YEAR - FIRST_YEAR + 1 },
   (_, i) => FIRST_YEAR + i
@@ -19,44 +19,62 @@ const RATINGS = [
 ];
 
 const FilterBar = ({ filters, onFilterChange }) => {
-    const toggleRating = (rating) => {
-        const ratings = filters.ratings.includes(rating)
-            ? filters.ratings.filter((r) => r !== rating)
-            : [...filters.ratings, rating];
-        onFilterChange({...filters, ratings });
-    };
+    // Changes are applied to the latest filters (not the ones from this render), so two
+    // quick clicks don't overwrite each other
+    const update = (changes) => onFilterChange((prev) => ({ ...prev, ...changes }));
+
+    const toggleRating = (rating) =>
+        onFilterChange((prev) => ({
+            ...prev,
+            ratings: prev.ratings.includes(rating)
+                ? prev.ratings.filter((r) => r !== rating)
+                : [...prev.ratings, rating],
+        }));
+
+    // Each year list only offers years that keep From <= To
+    const yearMin = Number(filters.yearMin);
+    const yearMax = filters.yearMax === "" ? LAST_YEAR : Number(filters.yearMax);
+    const fromYears = YEARS.filter((year) => year <= yearMax);
+    const toYears = YEARS.filter((year) => year >= yearMin);
+
+    const selectedCount = filters.ratings.length;
 
     return (
         <div className="filter-bar">
-            <label className="filter-field">
-                <span>From</span>
-                <select
-                    value={filters.yearMin}
-                    onChange={(e) => onFilterChange({...filters, yearMin: e.target.value})}
-                >
-                    {YEARS.map((year) => (
-                        <option key={year} value={year}>{year}</option>
-                    ))}
-                </select>
-            </label>
+            <fieldset className="filter-group">
+                <legend>Years</legend>
+                <div className="year-range">
+                    <select
+                        aria-label="From year"
+                        value={filters.yearMin}
+                        onChange={(e) => update({ yearMin: Number(e.target.value) })}
+                    >
+                        {fromYears.map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+                    <span className="year-range__dash">–</span>
+                    <select
+                        aria-label="To year"
+                        value={filters.yearMax}
+                        onChange={(e) =>
+                            update({ yearMax: e.target.value === "" ? "" : Number(e.target.value) })
+                        }
+                    >
+                        <option value="">Any</option>
+                        {toYears.map((year) => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
+                </div>
+            </fieldset>
 
-            <label className="filter-field">
-                <span>To</span>
+            <fieldset className="filter-group">
+                <legend>State</legend>
                 <select
-                    value={filters.yearMax}
-                    onChange={(e) => onFilterChange({...filters, yearMax: e.target.value})}
-                >
-                    {YEARS.map((year) => (
-                        <option key={year} value={year}>{year}</option>
-                    ))}
-                </select>
-            </label>
-
-            <label className="filter-field">
-                <span>State</span>
-                <select 
+                    aria-label="State"
                     value={filters.state}
-                    onChange={(e) => onFilterChange({ ...filters, state: e.target.value })}
+                    onChange={(e) => update({ state: e.target.value })}
                 >
                     <option value="">All states</option>
                     {STATES.map((s) => (
@@ -65,23 +83,42 @@ const FilterBar = ({ filters, onFilterChange }) => {
                         </option>
                     ))}
                 </select>
-            </label>
+            </fieldset>
 
             <fieldset className="filter-group">
-                <legend>Rating (F/EF)</legend>
+                <legend>
+                    Rating (F/EF)
+                    <span className="filter-hint">
+                        {selectedCount === 0 ? " · all" : ` · ${selectedCount} selected`}
+                    </span>
+                </legend>
                 <div className="rating-options">
                     {RATINGS.map((r) => (
-                        <label key={r.value} className="rating-option">
-                            <input 
-                                type="checkbox"
-                                checked={filters.ratings.includes(r.value)}
-                                onChange={() => toggleRating(r.value)}
-                            />
+                        <button
+                            key={r.value}
+                            type="button"
+                            className="rating-chip"
+                            aria-pressed={filters.ratings.includes(r.value)}
+                            // The swatch matches the track color on the map, so the chips double as its legend
+                            style={{ "--chip-color": styleForRating(r.value).color }}
+                            onClick={() => toggleRating(r.value)}
+                        >
+                            <span className="rating-chip__swatch" aria-hidden="true" />
                             {r.label}
-                        </label>
+                        </button>
                     ))}
                 </div>
             </fieldset>
+
+            <button
+                type="button"
+                className="filter-reset"
+                // Hidden rather than removed, so the bar doesn't shift when it appears
+                style={{ visibility: isDefaultFilters(filters) ? "hidden" : "visible" }}
+                onClick={() => onFilterChange(DEFAULT_FILTERS)}
+            >
+                Reset
+            </button>
         </div>
     );
 };

@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     # Set to false in tests or when you want to run ingestion separately.
     enable_polling: bool = True
 
+    # On startup, load data/us_towns.csv and name the tornadoes if the towns table is
+    # empty (a fresh database). Set to false in tests.
+    auto_load_towns: bool = True
+
     cors_origins: list[str] = ["http://localhost:5173"]
 
 

@@ -11,11 +11,15 @@ from datetime import date
 from itertools import batched
 from pathlib import Path
 
-from sqlalchemy import text
+import logging
+
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from .db import SessionLocal, init_db
 from .models import Town
+
+logger = logging.getLogger(__name__)
 
 METERS_PER_MILE = 1609.344
 
@@ -88,6 +92,23 @@ def name_tornadoes(session: Session) -> int:
         print(f"Warning: no single tornado matches famous_tornadoes.csv row {row}")
     session.commit()
     return named
+
+
+TOWNS_PATH = Path(__file__).parent.parent / "data" / "us_towns.csv"
+
+
+def load_towns_if_empty(path: Path = TOWNS_PATH) -> None:
+    """Load the towns and name the tornadoes, unless towns are already loaded.
+    The app runs this on startup, so a new database gets town names without a manual step."""
+    init_db()
+    with SessionLocal() as session:
+        if session.scalar(select(func.count()).select_from(Town)):
+            return
+    logger.info("Towns table is empty: loading %s", path)
+    loaded = load_towns(str(path))
+    with SessionLocal() as session:
+        named = name_tornadoes(session)
+    logger.info("Loaded %d towns and named %d tornadoes", loaded, named)
 
 
 def parse_town(row: dict) -> dict:

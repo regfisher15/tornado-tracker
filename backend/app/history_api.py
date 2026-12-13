@@ -63,37 +63,41 @@ def stats(
         ).where(*conditions)
     ).one()
 
-    longest_path = session.execute(
-        select(
-            Tornado.year,
-            Tornado.state,
-            Tornado.length_miles,
-            Tornado.place,
-            Tornado.place_state,
-            Tornado.place_known,
-        ).where(*conditions, Tornado.year >= LONGEST_PATH_SINCE)
-        .order_by(Tornado.length_miles.desc())
-        .limit(1)
-    ).first()
-
-    longest = (
-        {
-            "year": longest_path.year,
-            "state": longest_path.state,
-            "length_miles": longest_path.length_miles,
-            "place": longest_path.place,
-            "place_state": longest_path.place_state,
-            "place_known": longest_path.place_known,
+    def top_tornado(column, *extra_conditions):
+        """The matching tornado with the highest value in column, as a dict with that
+        value and where it happened. None when no tornado qualifies."""
+        row = session.execute(
+            select(
+                column,
+                Tornado.year,
+                Tornado.state,
+                Tornado.place,
+                Tornado.place_state,
+                Tornado.place_known,
+            )
+            .where(*conditions, *extra_conditions)
+            # On a tie, the most recent one, so the answer doesn't change between requests
+            .order_by(column.desc(), Tornado.occurred_on.desc())
+            .limit(1)
+        ).first()
+        if row is None:
+            return None
+        return {
+            column.key: row[0],  # e.g. "fatalities": 158
+            "year": row.year,
+            "state": row.state,
+            "place": row.place,
+            "place_state": row.place_state,
+            "place_known": row.place_known,
         }
-        if longest_path
-        else None
-    )
 
     return {
         "total": total,
         "fatalities": fatalities,
         "injuries": injuries,
-        "longest_path": longest,
+        "longest_path": top_tornado(Tornado.length_miles, Tornado.year >= LONGEST_PATH_SINCE),
+        "deadliest_tornado": top_tornado(Tornado.fatalities, Tornado.fatalities > 0),
+        "most_injuries": top_tornado(Tornado.injuries, Tornado.injuries > 0),
         "longest_path_since": LONGEST_PATH_SINCE,
         "by_year": [{"year": y, "count": c} for y, c in count_by(Tornado.year)],
         "by_month": [{"month": m, "count": c} for m, c in count_by(Tornado.month)],

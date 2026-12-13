@@ -19,15 +19,26 @@ from .live import manager
 from .ingest import poll_forever
 from .models import Alert
 from .history_api import router as history_router
+from .towns import load_towns_if_empty
 
 METERS_PER_MILE = 1609.34
 
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+async def load_towns_in_background() -> None:
+    # In a thread, so the app starts serving right away instead of waiting a minute
+    try:
+        await asyncio.to_thread(load_towns_if_empty)
+    except Exception:
+        logger.exception("Loading towns failed")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    towns_task = asyncio.create_task(load_towns_in_background()) if settings.auto_load_towns else None
     task = (
         asyncio.create_task(poll_forever(broadcast_current_alerts))
         if settings.enable_polling

@@ -64,6 +64,36 @@ def test_stats_longest_path_none_before_cutoff(client):
     assert data["longest_path"] is None
 
 
+def test_stats_deadliest_and_most_injuries(client):
+    add_tornado(2011, state="MO", fatalities=158, injuries=1150)
+    add_tornado(1979, state="TX", fatalities=42, injuries=1740)
+    add_tornado(2013, state="OK", fatalities=24, injuries=212)
+    data = client.get("/api/history/stats").json()
+    assert data["deadliest_tornado"]["fatalities"] == 158
+    assert data["deadliest_tornado"]["state"] == "MO"
+    assert data["most_injuries"]["injuries"] == 1740
+    assert data["most_injuries"]["year"] == 1979
+
+
+def test_stats_deadliest_none_when_nobody_died(client):
+    add_tornado(2005, fatalities=0, injuries=0)
+    data = client.get("/api/history/stats").json()
+    assert data["total"] == 1
+    assert data["deadliest_tornado"] is None
+    assert data["most_injuries"] is None
+
+
+def test_stats_with_no_matches(client):
+    add_tornado(2005)
+    response = client.get("/api/history/stats", params={"year_min": 2030})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["total"] == 0
+    assert data["longest_path"] is None
+    assert data["deadliest_tornado"] is None
+    assert data["most_injuries"] is None
+
+
 def test_stats_year_filter(client):
     seed()
     data = client.get("/api/history/stats", params={"year_min": 2005, "year_max": 2010}).json()

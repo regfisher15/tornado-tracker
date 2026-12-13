@@ -60,7 +60,11 @@ const FilterBar = ({ filters, onFilterChange }) => {
             </fieldset>
 
             <fieldset className="filter-group">
-                <legend>State</legend>
+                <legend>
+                    State
+                    {/* A tornado that crossed a state line is filed under the state it began in */}
+                    <span className="filter-hint"> · where it began</span>
+                </legend>
                 <select
                     aria-label="State"
                     value={filters.state}

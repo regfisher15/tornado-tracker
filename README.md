@@ -145,8 +145,11 @@ The archive has no town names, so each tornado is named after a town near its tr
 the most populous town within 5 miles of the track, or else the closest town within
 25 miles. It's an estimate (the tracks are straight lines), so the page shows it as
 "near ...". The towns come from [GeoNames](https://www.geonames.org/) (CC BY 4.0, credited
-on the map) and ship with the repo at `backend/data/us_towns.csv`. Load them once, after
-the tornadoes:
+on the map) and ship with the repo at `backend/data/us_towns.csv`. The app loads them by
+itself on startup whenever the `towns` table is empty (in the background, so the site is
+up right away and the names appear a minute later), so a new database, including the
+deployed one, needs no manual step. To reload them by hand, for example after editing
+the CSVs:
 
 ```bash
 docker compose exec backend python -m app.towns data/us_towns.csv

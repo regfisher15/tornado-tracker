@@ -24,7 +24,17 @@
   opacity: 0.6;
 }
 
+.stat-icon {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  color: var(--accent-glow);
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px rgba(79, 125, 255, 0.6));
+}
+
 .stat-value {
+  padding-right: 28px; /* room for the icon */
   font-size: clamp(1.35rem, 5vw, 1.75rem);
   font-weight: 650;
   font-variant-numeric: tabular-nums;

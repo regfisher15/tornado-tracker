@@ -3,6 +3,7 @@ import os
 # Must be set before the app is imported, because settings are read at import time.
 # This stops the background poller from calling NWS during tests.
 os.environ["ENABLE_POLLING"] = "false"
+os.environ["AUTO_LOAD_TOWNS"] = "false"  # tests add their own towns
 
 import pytest
 from fastapi.testclient import TestClient

@@ -1,0 +1,36 @@
+/* The glass panel, title, and readout line shared by every chart */
+.chart-panel {
+  padding: 14px 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.chart-panel__header {
+  margin-bottom: 14px;
+}
+
+.chart-panel h2 {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-glow);
+  text-shadow: 0 0 12px rgba(79, 125, 255, 0.6);
+}
+
+.chart-panel__readout {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-panel__readout strong {
+  color: #f2f6ff;
+  font-weight: 600;
+}

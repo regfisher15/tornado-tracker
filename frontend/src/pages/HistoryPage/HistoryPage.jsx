@@ -8,6 +8,7 @@ import FilterBar from "../../components/FilterBar/FilterBar.jsx";
 import HistoryMap from "../../components/HistoryMap/HistoryMap.jsx";
 import RatingsCount from "../../components/RatingsCount/RatingsCount.jsx";
 import BarChart from "../../components/BarChart/BarChart.jsx";
+import LineChart from "../../components/LineChart/LineChart.jsx";
 import { DEFAULT_FILTERS } from "../../historyQuery.js";
 import { STATES } from "../../states.js";
 import { Bandage, Ribbon, Route, Tornado } from "lucide-react";
@@ -25,11 +26,33 @@ const HistoryPage = () => {
     const { stats, loading, error } = useHistoryStats(filters);
     const { tracks, loading: tracksLoading } = useHistoryTracks(filters);
 
+
     if (loading) {
-        return <p className="muted" style={{ padding: 16 }}>Loading history...</p>
+        return (
+            <div className="history" aria-busy="true">
+                <FilterBar filters={filters} onFilterChange={setFilters}/>
+                <p className="visually-hidden">Loading history...</p>
+                <div className="stat-row">
+                    {[1, 2, 3, 4].map((n) => <div key={n} className="skeleton skeleton--stat" />)}
+                </div>
+                <div className="map-and-ratings">
+                    <div className="skeleton history-map" />
+                    <div className="skeleton skeleton--ratings" />
+                </div>
+                <div className="skeleton skeleton--chart" />
+                <div className="chart-row">
+                    <div className="skeleton skeleton--chart" />
+                    <div className="skeleton skeleton--chart" />
+                </div>
+            </div>
+        );
     }
     if (error) {
-        return <p className="error" style={{ padding: 16 }}>Could not load history: {error}</p>
+        return (
+            <div className="history">
+                <p className="error history-message">Could not load history: {error}</p>
+            </div>
+        );
     }
 
     // All 12 months, in order. The API leaves out months with no tornadoes, so those get 0.
@@ -47,6 +70,26 @@ const HistoryPage = () => {
         name: `${formatHour(hour)}–${formatHour((hour + 1) % 24)} CST`,
         value: stats.by_hour.find((row) => row.hour === hour)?.count ?? 0,
     }));
+
+    // Every year from the first to the last with a tornado. The API leaves out years with
+    // none (common with a state or rating filter), so those are filled in with 0.
+    const years = stats.by_year.map((row) => row.year);
+    const firstYear = Math.min(...years);
+    const yearPoints = years.length === 0 ? [] : Array.from(
+        { length: Math.max(...years) - firstYear + 1 },
+        (_, i) => {
+            const year = firstYear + i;
+            return {
+                key: year,
+                label: String(year),
+                value: stats.by_year.find((row) => row.year === year)?.count ?? 0,
+            };
+        },
+    );
+    // x-axis labels every 10 years for long ranges, every 5 or every year for short ones
+    const span = yearPoints.length;
+    const tickEvery = span > 25 ? 10 : span > 8 ? 5 : 1;
+    const yearTicks = yearPoints.map((p) => p.key).filter((year) => year % tickEvery === 0);
 
     // The year with the most tornadoes
     const getPeakYear = (byYear) => {
@@ -121,6 +164,13 @@ const HistoryPage = () => {
                 <HistoryMap tracks={tracks} updating={tracksLoading} state={filters.state}/>
                 <RatingsCount total={stats.total} byMagnitude={stats.by_magnitude}/>
             </div>
+
+            <LineChart
+                title="Tornadoes by year"
+                note="Part of the rise is better detection: radar and storm spotters catch far more weak tornadoes than in the 1950s."
+                points={yearPoints}
+                ticks={yearTicks}
+            />
 
             <div className="chart-row">
                 <BarChart title="Tornadoes by month" bars={monthBars} />

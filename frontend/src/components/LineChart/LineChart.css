@@ -1,0 +1,85 @@
+.line-chart__note {
+  margin: 4px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.line-chart__body {
+  padding: 6px 8px 22px 44px;
+}
+
+.line-chart__plot {
+  position: relative;
+  height: 200px;
+  border-radius: 4px;
+  cursor: crosshair;
+  /* Vertical swipes still scroll the page; sideways drags move the crosshair */
+  touch-action: pan-y;
+}
+
+.line-chart__plot:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.line-chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line-chart__line {
+  fill: none;
+  stroke: var(--accent-glow);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(79, 125, 255, 0.7));
+}
+
+.line-chart__grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid rgba(122, 162, 255, 0.08);
+}
+
+/* Labels hang off the left edge into the body's padding */
+.line-chart__grid span {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.line-chart__tick {
+  position: absolute;
+  top: calc(100% + 6px);
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.line-chart__crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid rgba(122, 162, 255, 0.35);
+  pointer-events: none;
+}
+
+.line-chart__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #f2f6ff;
+  box-shadow: 0 0 0 2px var(--accent), 0 0 12px rgba(79, 125, 255, 0.9);
+  pointer-events: none;
+}

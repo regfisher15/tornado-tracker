@@ -31,6 +31,57 @@
   gap: 16px;
 }
 
+.history-message {
+  margin: 0;
+}
+
+/* Placeholder panels shown on first load. A soft band of light sweeps across each one:
+   ::after is a wide gradient that starts off the left edge and slides to the right. */
+.skeleton {
+  position: relative;
+  min-height: 120px;
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(122, 162, 255, 0.08) 50%,
+    transparent 80%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+.skeleton--stat {
+  min-height: 108px;
+}
+
+/* On wide screens the ratings panel stretches to the map's height on its own */
+.skeleton--ratings {
+  min-height: 380px;
+}
+
+.skeleton--chart {
+  min-height: 260px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+}
+
 /* Keep the filters in reach while scrolling down to the charts. Not on phones, where
    the filter bar is tall enough to cover half the screen. */
 @media (min-width: 701px) {

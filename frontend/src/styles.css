@@ -19,10 +19,26 @@
     0 0 24px rgba(79, 125, 255, 0.06),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
   --accent-ring: 0 0 0 1px var(--accent-glow), 0 0 14px rgba(79, 125, 255, 0.5);
+
+  /* Tells the browser the app is dark, so its own parts (dropdown lists, scrollbars,
+     date pickers) are drawn dark instead of white */
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; font-family: system-ui, sans-serif; }
+
+body { background: var(--neon-bg); color: var(--text); }
+
+/* Hidden on screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .app {
   display: flex;

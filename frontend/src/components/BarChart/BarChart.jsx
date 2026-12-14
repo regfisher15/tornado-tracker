@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../ChartPanel/ChartPanel.css";
 import "./BarChart.css";
 
 // A vertical bar chart. bars is a list of { key, label, name, value }:
@@ -17,10 +18,10 @@ const BarChart = ({ title, bars, unit = "tornadoes" }) => {
     const share = (value) => (total === 0 ? 0 : Math.round((value / total) * 100));
 
     return (
-        <section className="bar-chart">
-            <div className="bar-chart__header">
+        <section className="chart-panel bar-chart">
+            <div className="chart-panel__header">
                 <h2>{title}</h2>
-                <p className="bar-chart__readout" aria-live="polite">
+                <p className="chart-panel__readout" aria-live="polite">
                     {total === 0 || !active
                         ? "No matching tornadoes"
                         : <>

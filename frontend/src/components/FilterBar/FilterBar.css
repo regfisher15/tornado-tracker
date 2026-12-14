@@ -61,6 +61,12 @@
   box-shadow: var(--accent-ring);
 }
 
+/* The open list is drawn by the browser, so the ::-webkit-scrollbar rules used on the
+   Live sidebar don't reach it. scrollbar-color is the standard property it does read. */
+.filter-bar select {
+  scrollbar-color: rgba(79, 125, 255, 0.45) #101829;
+}
+
 .filter-bar select option {
   background: #101829;
   color: var(--text);

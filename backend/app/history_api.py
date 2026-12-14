@@ -46,10 +46,10 @@ def stats(
 ):
     """Counts for the filtered tornadoes, grouped for charts."""
 
-    def count_by(column, order=None):
+    def count_by(column, *extra_conditions, order=None):
         stmt = (
             select(column, func.count())
-            .where(*conditions)
+            .where(*conditions, *extra_conditions)
             .group_by(column)
             .order_by(column if order is None else order)
         )
@@ -101,6 +101,11 @@ def stats(
         "longest_path_since": LONGEST_PATH_SINCE,
         "by_year": [{"year": y, "count": c} for y, c in count_by(Tornado.year)],
         "by_month": [{"month": m, "count": c} for m, c in count_by(Tornado.month)],
+        # Hour the tornado began, in Central Standard Time (how SPC records nearly all of them)
+        "by_hour": [
+            {"hour": h, "count": c}
+            for h, c in count_by(Tornado.hour, Tornado.hour.is_not(None))
+        ],
         "by_magnitude": [{"magnitude": m, "count": c} for m, c in count_by(Tornado.magnitude)],
         "by_state": [
             {"state": s, "count": c}

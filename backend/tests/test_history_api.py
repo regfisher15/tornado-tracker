@@ -6,7 +6,7 @@ from app.db import SessionLocal
 from app.models import Tornado
 
 
-def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0, length_miles=1.0):
+def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0, length_miles=1.0, hour=15):
     """Insert one tornado straight into the test database."""
     with SessionLocal() as session:
         session.add(
@@ -14,7 +14,7 @@ def add_tornado(year, state="TX", magnitude=1, month=5, fatalities=0, injuries=0
                 occurred_on=date(year, month, 10),
                 year=year,
                 month=month,
-                hour=15,
+                hour=hour,
                 state=state,
                 magnitude=magnitude,
                 fatalities=fatalities,
@@ -31,8 +31,8 @@ def seed():
     """Four tornadoes with different years, states and ratings."""
     add_tornado(1999, state="TX", magnitude=3, month=5, fatalities=2, injuries=10)
     add_tornado(2005, state="TX", magnitude=1, month=5, fatalities=0, injuries=1)
-    add_tornado(2010, state="OK", magnitude=5, month=6, fatalities=7, injuries=50)
-    add_tornado(2015, state="OK", magnitude=None, month=6)  # unrated
+    add_tornado(2010, state="OK", magnitude=5, month=6, fatalities=7, injuries=50, hour=18)
+    add_tornado(2015, state="OK", magnitude=None, month=6, hour=None)  # unrated, no time
 
 
 def test_stats_totals_and_groupings(client):
@@ -43,6 +43,8 @@ def test_stats_totals_and_groupings(client):
     assert data["injuries"] == 61
     assert data["by_month"] == [{"month": 5, "count": 2}, {"month": 6, "count": 2}]
     assert data["by_year"][0] == {"year": 1999, "count": 1}
+    # The tornado with no recorded time is left out
+    assert data["by_hour"] == [{"hour": 15, "count": 2}, {"hour": 18, "count": 1}]
 
 
 def test_stats_longest_path_skips_old_records(client):

@@ -1,0 +1,106 @@
+.bar-chart {
+  padding: 14px 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(10px);
+}
+
+.bar-chart__header {
+  margin-bottom: 14px;
+}
+
+.bar-chart h2 {
+  margin: 0 0 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-glow);
+  text-shadow: 0 0 12px rgba(79, 125, 255, 0.6);
+}
+
+.bar-chart__readout {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-chart__readout strong {
+  color: #f2f6ff;
+  font-weight: 600;
+}
+
+.bar-chart__bars {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  height: 180px;
+}
+
+.bar-chart__bars.is-dense {
+  gap: 3px;
+}
+
+.bar-chart__bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bar-chart__bar:focus-visible {
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+/* The track fills the space above the label; the fill grows up from its bottom.
+   width is needed because buttons don't stretch their children like a div would. */
+.bar-chart__track {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  border-radius: 4px;
+  background: rgba(122, 162, 255, 0.05);
+}
+
+.bar-chart__fill {
+  width: 100%;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, var(--accent-glow), rgba(79, 125, 255, 0.35));
+  opacity: 0.55;
+  transition: height 0.4s ease, opacity 0.15s, box-shadow 0.15s;
+}
+
+.bar-chart__bar.is-active .bar-chart__fill {
+  opacity: 1;
+  box-shadow: 0 0 14px rgba(79, 125, 255, 0.6);
+}
+
+/* min-height keeps unlabeled bars the same height as labeled ones.
+   A label wider than its bar spills onto its neighbors instead of wrapping; flex
+   centering makes it spill evenly on both sides (text-align would push it right). */
+.bar-chart__label {
+  display: flex;
+  justify-content: center;
+  min-height: 1.2em;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bar-chart__bar.is-active .bar-chart__label {
+  color: #f2f6ff;
+}

@@ -57,7 +57,7 @@ class Tornado(Base):
     occurred_on: Mapped[date] = mapped_column(Date)
     year: Mapped[int] = mapped_column(SmallInteger, index=True)
     month: Mapped[int] = mapped_column(SmallInteger)
-    hour: Mapped[int | None] = mapped_column(SmallInteger)  # local time, 0-23
+    hour: Mapped[int | None] = mapped_column(SmallInteger)  # 0-23, Central Standard Time (SPC's tz=3)
 
     state: Mapped[str] = mapped_column(String(2), index=True)
 

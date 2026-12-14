@@ -24,6 +24,30 @@
   gap: 16px;
 }
 
+/* Charts side by side when there's room for two, otherwise stacked */
+.chart-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 16px;
+}
+
+/* Keep the filters in reach while scrolling down to the charts. Not on phones, where
+   the filter bar is tall enough to cover half the screen. */
+@media (min-width: 701px) {
+  /* Sticky stays inside the page's 16px padding, which would leave a gap above the bar
+     with content scrolling through it. -16px pins it to the very top instead. */
+  .history > .filter-bar {
+    position: sticky;
+    top: -16px;
+    z-index: 10;
+  }
+
+  /* Leaflet's controls use z-index 1000; isolating the map keeps them under the bar */
+  .history .history-map-wrap {
+    isolation: isolate;
+  }
+}
+
 @media (max-width: 900px) {
   .map-and-ratings {
     grid-template-columns: minmax(0, 1fr);

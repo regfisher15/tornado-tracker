@@ -91,6 +91,50 @@ def stats(
             "place_known": row.place_known,
         }
 
+    def top_five_notable():
+        """The 5 most notable matching tornadoes: deadliest first, then most injuries,
+        strongest, and longest path, so the list still means something when nobody died."""
+        rows = session.execute(
+            select(
+                Tornado.id,
+                Tornado.occurred_on,
+                Tornado.state,
+                Tornado.magnitude,
+                Tornado.fatalities,
+                Tornado.injuries,
+                Tornado.length_miles,
+                Tornado.place,
+                Tornado.place_state,
+                Tornado.place_known,
+            )
+            .where(*conditions)
+            .order_by(
+                Tornado.fatalities.desc(),
+                Tornado.injuries.desc(),
+                # Unrated (NULL) would otherwise sort above F5 in a descending sort
+                Tornado.magnitude.desc().nulls_last(),
+                Tornado.length_miles.desc(),
+                Tornado.occurred_on.desc(),
+            )
+            .limit(5)
+        ).all()
+
+        return [
+            {
+                "id": row.id,  # unique, for React keys
+                "date": row.occurred_on,  
+                "state": row.state,
+                "magnitude": row.magnitude,
+                "fatalities": row.fatalities,
+                "injuries": row.injuries,
+                "length_miles": row.length_miles,
+                "place": row.place,
+                "place_state": row.place_state,
+                "place_known": row.place_known,
+            }
+            for row in rows
+        ]
+
     return {
         "total": total,
         "fatalities": fatalities,
@@ -99,6 +143,7 @@ def stats(
         "deadliest_tornado": top_tornado(Tornado.fatalities, Tornado.fatalities > 0),
         "most_injuries": top_tornado(Tornado.injuries, Tornado.injuries > 0),
         "longest_path_since": LONGEST_PATH_SINCE,
+        "notable": top_five_notable(),
         "by_year": [{"year": y, "count": c} for y, c in count_by(Tornado.year)],
         "by_month": [{"month": m, "count": c} for m, c in count_by(Tornado.month)],
         # Hour the tornado began, in Central Standard Time (how SPC records nearly all of them)

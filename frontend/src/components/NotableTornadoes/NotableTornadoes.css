@@ -1,0 +1,120 @@
+.notable__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One row: rank | rating | name and date | stats */
+.notable__row {
+  display: grid;
+  grid-template-columns: 28px 64px minmax(0, 1fr) auto;
+  grid-template-areas: "rank rating name stats";
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-top: 1px solid rgba(122, 162, 255, 0.08);
+}
+
+.notable__row:first-child {
+  border-top: none;
+}
+
+.notable__rank {
+  grid-area: rank;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+.notable__rating {
+  grid-area: rating;
+  justify-self: start;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--rating-color) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--rating-color) 12%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rating-color) 25%, transparent);
+  color: #f2f6ff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.notable__name {
+  grid-area: name;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.notable__name strong {
+  color: #f2f6ff;
+  font-weight: 600;
+}
+
+.notable__name span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.notable__stats {
+  grid-area: stats;
+  display: flex;
+  gap: 18px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.notable__stats span {
+  min-width: 96px;
+  text-align: right;
+}
+
+.notable__stats span:last-child {
+  min-width: 64px;
+}
+
+.notable__stats b {
+  color: #f2f6ff;
+  font-weight: 600;
+}
+
+.notable__empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* Phones: the stats move onto their own line under the name */
+@media (max-width: 600px) {
+  .notable__row {
+    grid-template-columns: 22px auto minmax(0, 1fr);
+    grid-template-areas:
+      "rank rating name"
+      "rank rating stats";
+    align-items: start;
+    row-gap: 6px;
+    column-gap: 10px;
+  }
+
+  .notable__rank {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .notable__stats span,
+  .notable__stats span:last-child {
+    min-width: 0;
+  }
+
+  .notable__stats {
+    gap: 12px;
+    font-size: 0.8rem;
+    flex-wrap: wrap;
+  }
+}

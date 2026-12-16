@@ -78,6 +78,10 @@
   min-height: 260px;
 }
 
+.skeleton--notable {
+  min-height: 405px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after { animation: none; }
 }

@@ -9,6 +9,7 @@ import HistoryMap from "../../components/HistoryMap/HistoryMap.jsx";
 import RatingsCount from "../../components/RatingsCount/RatingsCount.jsx";
 import BarChart from "../../components/BarChart/BarChart.jsx";
 import LineChart from "../../components/LineChart/LineChart.jsx";
+import NotableTornadoes from "../../components/NotableTornadoes/NotableTornadoes.jsx";
 import { DEFAULT_FILTERS } from "../../historyQuery.js";
 import { STATES } from "../../states.js";
 import { Bandage, Ribbon, Route, Tornado } from "lucide-react";
@@ -44,6 +45,7 @@ const HistoryPage = () => {
                     <div className="skeleton skeleton--chart" />
                     <div className="skeleton skeleton--chart" />
                 </div>
+                <div className="skeleton skeleton--notable" />
             </div>
         );
     }
@@ -176,6 +178,8 @@ const HistoryPage = () => {
                 <BarChart title="Tornadoes by month" bars={monthBars} />
                 <BarChart title="Time of day" bars={hourBars} />
             </div>
+
+            <NotableTornadoes tornadoes={stats.notable} placeName={placeName} />
         </div>
     )
 }

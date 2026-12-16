@@ -85,6 +85,23 @@ def test_stats_deadliest_none_when_nobody_died(client):
     assert data["most_injuries"] is None
 
 
+def test_stats_notable_ranking(client):
+    add_tornado(2001, fatalities=3, injuries=5)
+    add_tornado(2002, fatalities=9, injuries=1)
+    add_tornado(2003, fatalities=3, injuries=40)
+    add_tornado(2004, magnitude=None, length_miles=90.0)  # unrated: must not beat the F5
+    add_tornado(2005, magnitude=5, length_miles=2.0)
+    add_tornado(2006, magnitude=1, length_miles=80.0)
+    notable = client.get("/api/history/stats").json()["notable"]
+    # Deaths, then injuries, then rating, then length; only the top 5
+    assert [t["date"][:4] for t in notable] == ["2002", "2003", "2001", "2005", "2006"]
+    assert isinstance(notable[0].pop("id"), int)
+    assert notable[0] == {
+        "date": "2002-05-10", "state": "TX", "magnitude": 1, "fatalities": 9, "injuries": 1,
+        "length_miles": 1.0, "place": None, "place_state": None, "place_known": False,
+    }
+
+
 def test_stats_with_no_matches(client):
     add_tornado(2005)
     response = client.get("/api/history/stats", params={"year_min": 2030})
@@ -94,6 +111,7 @@ def test_stats_with_no_matches(client):
     assert data["longest_path"] is None
     assert data["deadliest_tornado"] is None
     assert data["most_injuries"] is None
+    assert data["notable"] == []
 
 
 def test_stats_year_filter(client):

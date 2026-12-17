@@ -4,7 +4,13 @@ from datetime import date
 from geoalchemy2.elements import WKTElement
 
 from app.models import Tornado, Town
-from app.towns import FAMOUS_TORNADOES_PATH, apply_famous_names, name_tornadoes, parse_town
+from app.towns import (
+    FAMOUS_TORNADOES_PATH,
+    apply_famous_names,
+    load_towns_if_empty,
+    name_tornadoes,
+    parse_town,
+)
 
 # About 69 miles per degree of latitude
 MILE = 1 / 69
@@ -75,6 +81,24 @@ def test_famous_name_replaces_computed_name(db, tmp_path):
     named = db.query(Tornado).one()
     assert (named.place, named.place_state, named.place_known) == ("Hamlet–Crossroads", "OK", True)
     assert [row["name"] for row in unmatched] == ["Nowhere"]
+
+
+def test_startup_reapplies_famous_names_when_towns_are_loaded(db):
+    # Towns already loaded (as on a deployed database), plus Joplin with an old name
+    joplin = Tornado(
+        occurred_on=date(2011, 5, 22), year=2011, month=5, state="MO", magnitude=5,
+        fatalities=158, injuries=1150, length_miles=21.6, width_yards=1600,
+        track=WKTElement("LINESTRING(-94.6 37.05, -94.3 37.06)", srid=4326),
+        place="Duquesne", place_state="MO",
+    )
+    db.add_all([town("Duquesne", 37.07, -94.46, 1700, state="MO"), joplin])
+    db.commit()
+
+    load_towns_if_empty()
+
+    db.refresh(joplin)
+    assert (joplin.place, joplin.place_known) == ("Joplin", True)
+    assert db.query(Town).count() == 1  # towns weren't reloaded
 
 
 def test_famous_names_file_matches_real_columns():

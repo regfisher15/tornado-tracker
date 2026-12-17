@@ -99,10 +99,16 @@ TOWNS_PATH = Path(__file__).parent.parent / "data" / "us_towns.csv"
 
 def load_towns_if_empty(path: Path = TOWNS_PATH) -> None:
     """Load the towns and name the tornadoes, unless towns are already loaded.
-    The app runs this on startup, so a new database gets town names without a manual step."""
+    The app runs this on startup, so a new database gets town names without a manual step.
+    If towns are already loaded, just re-apply famous_tornadoes.csv (quick), so new entries
+    reach a deployed database on the next deploy."""
     init_db()
     with SessionLocal() as session:
         if session.scalar(select(func.count()).select_from(Town)):
+            unmatched = apply_famous_names(session)
+            session.commit()
+            for row in unmatched:
+                logger.warning("No single tornado matches famous_tornadoes.csv row %s", row)
             return
     logger.info("Towns table is empty: loading %s", path)
     loaded = load_towns(str(path))
